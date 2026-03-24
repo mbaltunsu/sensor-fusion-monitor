@@ -1,0 +1,31 @@
+# Go
+*.exe
+*.test
+*.out
+/vendor/
+bin/
+
+# Node
+node_modules/
+.next/
+dashboard/.next/
+dashboard/node_modules/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# Env
+.env
+.env.local
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker volumes
+infra/data/
+
+# Superpowers brainstorm sessions
+.superpowers/
