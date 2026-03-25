@@ -24,6 +24,16 @@ const MAX_TRAIL_POINTS = 20;
 
 type TrailPoint = { lat: number; lon: number; alt: number };
 
+type HoveredTrack = { track: Track; x: number; y: number };
+
+const SENSOR_STATIONS = [
+  { id: 'radar-station', label: 'RADAR STATION', lat: 34.052, lon: -118.244, type: 'radar', rangekm: 200 },
+  { id: 'net-node-1', label: 'NET NODE ALPHA', lat: 34.0522, lon: -118.2437, type: 'network', rangekm: 10 },
+  { id: 'net-node-2', label: 'NET NODE BRAVO', lat: 34.0195, lon: -118.4912, type: 'network', rangekm: 10 },
+  { id: 'net-node-3', label: 'NET NODE CHARLIE', lat: 34.1478, lon: -118.1445, type: 'network', rangekm: 10 },
+  { id: 'net-node-4', label: 'NET NODE DELTA', lat: 33.9425, lon: -118.4081, type: 'network', rangekm: 10 },
+] as const;
+
 type Props = {
   tracks: Track[];
 };
@@ -35,6 +45,7 @@ export function CesiumMapInner({ tracks }: Props) {
   const trailEntitiesRef = useRef<Map<string, InstanceType<typeof Cesium.Entity>>>(new Map());
   const trailsRef = useRef<Map<string, TrailPoint[]>>(new Map());
   const [selectedTrack, setSelectedTrack] = useState<Track | null>(null);
+  const [hoveredTrack, setHoveredTrack] = useState<HoveredTrack | null>(null);
   const [ready, setReady] = useState(false);
 
   // Wait for Cesium CDN to load
@@ -78,6 +89,19 @@ export function CesiumMapInner({ tracks }: Props) {
     viewer.scene.globe.enableLighting = false;
     viewer.scene.globe.baseColor = Cesium.Color.fromCssColorString('#0E1420');
 
+    // Improvement 3: Grid overlay on globe surface
+    try {
+      viewer.scene.globe.material = Cesium.Material.fromType('Grid', {
+        color: new Cesium.Color(0, 1, 0.53, 0.08),
+        cellAlpha: 0.0,
+        lineCount: new Cesium.Cartesian2(36, 18),
+        lineThickness: new Cesium.Cartesian2(1.0, 1.0),
+        lineOffset: new Cesium.Cartesian2(0.0, 0.0),
+      });
+    } catch {
+      // CDN version may not support globe material — silently skip
+    }
+
     // Fly to LA at 200km altitude
     viewer.camera.flyTo({
       destination: Cesium.Cartesian3.fromDegrees(-118.0, 34.1, 200000),
@@ -89,6 +113,53 @@ export function CesiumMapInner({ tracks }: Props) {
       duration: 0,
     });
 
+    // Improvement 2: Static sensor station markers + range circles
+    for (const station of SENSOR_STATIONS) {
+      const isRadar = station.type === 'radar';
+      const rangeColor = isRadar
+        ? Cesium.Color.fromCssColorString('#00D4FF')
+        : Cesium.Color.fromCssColorString('#00FF88');
+      const fillAlpha = isRadar ? 0.06 : 0.04;
+      const outlineAlpha = 0.2;
+
+      // Marker square (billboard using a canvas-drawn square)
+      viewer.entities.add({
+        position: Cesium.Cartesian3.fromDegrees(station.lon, station.lat, 0),
+        point: {
+          pixelSize: 8,
+          color: Cesium.Color.fromCssColorString('#6B6B7A'),
+          outlineColor: Cesium.Color.fromCssColorString('#2A2A3A'),
+          outlineWidth: 1,
+          disableDepthTestDistance: Number.POSITIVE_INFINITY,
+        },
+        label: {
+          text: station.label,
+          font: '8px JetBrains Mono, monospace',
+          fillColor: Cesium.Color.fromCssColorString('#6B6B7A'),
+          outlineColor: Cesium.Color.fromCssColorString('#0A0A0F'),
+          outlineWidth: 2,
+          style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+          pixelOffset: new Cesium.Cartesian2(0, 14),
+          disableDepthTestDistance: Number.POSITIVE_INFINITY,
+          showBackground: false,
+        },
+      });
+
+      // Range circle
+      viewer.entities.add({
+        position: Cesium.Cartesian3.fromDegrees(station.lon, station.lat, 0),
+        ellipse: {
+          semiMajorAxis: station.rangekm * 1000,
+          semiMinorAxis: station.rangekm * 1000,
+          material: rangeColor.withAlpha(fillAlpha),
+          outline: true,
+          outlineColor: rangeColor.withAlpha(outlineAlpha),
+          outlineWidth: 1,
+          height: 0,
+        },
+      });
+    }
+
     // Click handler
     const handler = new Cesium.ScreenSpaceEventHandler(viewer.scene.canvas);
     handler.setInputAction((movement: any) => {
@@ -99,6 +170,20 @@ export function CesiumMapInner({ tracks }: Props) {
         setSelectedTrack(null);
       }
     }, Cesium.ScreenSpaceEventType.LEFT_CLICK);
+
+    // Improvement 1: Hover tooltip handler
+    handler.setInputAction((movement: any) => {
+      const picked = viewer.scene.pick(movement.endPosition);
+      if (Cesium.defined(picked) && picked.id && picked.id._trackData) {
+        setHoveredTrack({
+          track: picked.id._trackData as Track,
+          x: movement.endPosition.x,
+          y: movement.endPosition.y,
+        });
+      } else {
+        setHoveredTrack(null);
+      }
+    }, Cesium.ScreenSpaceEventType.MOUSE_MOVE);
 
     viewerRef.current = viewer;
 
@@ -240,8 +325,98 @@ export function CesiumMapInner({ tracks }: Props) {
   return (
     <div style={{ position: 'relative', width: '100%', height: '100%' }}>
       <div ref={containerRef} style={{ width: '100%', height: '100%' }} />
+
+      {/* Improvement 3 fallback: CSS grid overlay in case globe material is unsupported */}
+      <div
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          inset: 0,
+          pointerEvents: 'none',
+          backgroundImage:
+            'linear-gradient(rgba(0,255,136,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(0,255,136,0.04) 1px, transparent 1px)',
+          backgroundSize: '50px 50px',
+          zIndex: 1,
+        }}
+      />
+
       {selectedTrack && (
         <TelemetryOverlay track={selectedTrack} onClose={() => setSelectedTrack(null)} />
+      )}
+
+      {/* Improvement 1: Hover tooltip */}
+      {hoveredTrack && (
+        <div
+          aria-hidden="true"
+          style={{
+            position: 'fixed',
+            left: hoveredTrack.x + 15,
+            top: hoveredTrack.y + 15,
+            background: '#12121Aee',
+            border: '1px solid #2A2A3A',
+            borderRadius: '2px',
+            padding: '8px 10px',
+            fontFamily: "'JetBrains Mono', monospace",
+            fontSize: '10px',
+            color: '#E0E0E0',
+            pointerEvents: 'none',
+            zIndex: 1000,
+            minWidth: '160px',
+            userSelect: 'none',
+          }}
+        >
+          {/* Label + classification */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
+            <span style={{ color: '#00FF88', fontWeight: 700, fontSize: '11px' }}>
+              {hoveredTrack.track.label || hoveredTrack.track.id}
+            </span>
+            <span
+              style={{
+                background: 'rgba(0,212,255,0.12)',
+                border: '1px solid rgba(0,212,255,0.25)',
+                borderRadius: '2px',
+                padding: '1px 4px',
+                fontSize: '8px',
+                color: '#00D4FF',
+                letterSpacing: '0.5px',
+                textTransform: 'uppercase',
+              }}
+            >
+              {hoveredTrack.track.classification}
+            </span>
+          </div>
+
+          {/* Data rows */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '2px 8px' }}>
+            <span style={{ color: '#6B6B7A' }}>COORD</span>
+            <span>
+              {Math.abs(hoveredTrack.track.fused_lat).toFixed(4)}°{hoveredTrack.track.fused_lat >= 0 ? 'N' : 'S'}{' '}
+              {Math.abs(hoveredTrack.track.fused_lon).toFixed(4)}°{hoveredTrack.track.fused_lon >= 0 ? 'E' : 'W'}
+            </span>
+
+            <span style={{ color: '#6B6B7A' }}>ALT</span>
+            <span>{Math.round(hoveredTrack.track.fused_altitude)}m</span>
+
+            <span style={{ color: '#6B6B7A' }}>SPD</span>
+            <span>{Math.round(hoveredTrack.track.speed)} m/s</span>
+
+            <span style={{ color: '#6B6B7A' }}>HDG</span>
+            <span>{String(Math.round(hoveredTrack.track.heading)).padStart(3, '0')}°</span>
+
+            <span style={{ color: '#6B6B7A' }}>CONF</span>
+            <span style={{ color: '#00FF88' }}>{Math.round(hoveredTrack.track.confidence * 100)}%</span>
+          </div>
+
+          {/* Sources */}
+          {hoveredTrack.track.sources.length > 0 && (
+            <div style={{ marginTop: '6px', paddingTop: '5px', borderTop: '1px solid #2A2A3A' }}>
+              <span style={{ color: '#6B6B7A', fontSize: '9px' }}>SRC </span>
+              <span style={{ color: '#00D4FF', fontSize: '9px' }}>
+                {hoveredTrack.track.sources.join(' + ')}
+              </span>
+            </div>
+          )}
+        </div>
       )}
     </div>
   );
