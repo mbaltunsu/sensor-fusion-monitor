@@ -51,7 +51,7 @@ func (q *Queries) Close() {
 func (q *Queries) GetActiveTracks(ctx context.Context) ([]types.Track, error) {
 	const query = `
 		SELECT DISTINCT ON (track_id)
-			track_id, fused_lat, fused_lon, fused_altitude,
+			track_id, label, fused_lat, fused_lon, fused_altitude,
 			heading, speed, confidence, classification, sources, kalman_state, time
 		FROM fused_tracks
 		ORDER BY track_id, time DESC`
@@ -65,16 +65,13 @@ func (q *Queries) GetActiveTracks(ctx context.Context) ([]types.Track, error) {
 	var tracks []types.Track
 	for rows.Next() {
 		var t types.Track
-		var sourcesJSON, kalmanJSON []byte
+		var kalmanJSON []byte
 		if err := rows.Scan(
-			&t.ID, &t.FusedLat, &t.FusedLon, &t.FusedAltitude,
+			&t.ID, &t.Label, &t.FusedLat, &t.FusedLon, &t.FusedAltitude,
 			&t.Heading, &t.Speed, &t.Confidence, &t.Classification,
-			&sourcesJSON, &kalmanJSON, &t.LastSeen,
+			&t.Sources, &kalmanJSON, &t.LastSeen,
 		); err != nil {
 			return nil, fmt.Errorf("db: scan active track: %w", err)
-		}
-		if err := json.Unmarshal(sourcesJSON, &t.Sources); err != nil {
-			return nil, fmt.Errorf("db: unmarshal sources for track %s: %w", t.ID, err)
 		}
 		if len(kalmanJSON) > 0 {
 			if err := json.Unmarshal(kalmanJSON, &t.KalmanState); err != nil {
@@ -92,7 +89,7 @@ func (q *Queries) GetActiveTracks(ctx context.Context) ([]types.Track, error) {
 // GetTrackHistory returns the last `limit` rows for a given track_id.
 func (q *Queries) GetTrackHistory(ctx context.Context, trackID string, limit int) ([]types.Track, error) {
 	const query = `
-		SELECT track_id, fused_lat, fused_lon, fused_altitude,
+		SELECT track_id, label, fused_lat, fused_lon, fused_altitude,
 		       heading, speed, confidence, classification, sources, kalman_state, time
 		FROM fused_tracks
 		WHERE track_id = $1
@@ -108,16 +105,13 @@ func (q *Queries) GetTrackHistory(ctx context.Context, trackID string, limit int
 	var tracks []types.Track
 	for rows.Next() {
 		var t types.Track
-		var sourcesJSON, kalmanJSON []byte
+		var kalmanJSON []byte
 		if err := rows.Scan(
-			&t.ID, &t.FusedLat, &t.FusedLon, &t.FusedAltitude,
+			&t.ID, &t.Label, &t.FusedLat, &t.FusedLon, &t.FusedAltitude,
 			&t.Heading, &t.Speed, &t.Confidence, &t.Classification,
-			&sourcesJSON, &kalmanJSON, &t.LastSeen,
+			&t.Sources, &kalmanJSON, &t.LastSeen,
 		); err != nil {
 			return nil, fmt.Errorf("db: scan track history row: %w", err)
-		}
-		if err := json.Unmarshal(sourcesJSON, &t.Sources); err != nil {
-			return nil, fmt.Errorf("db: unmarshal sources for track %s: %w", t.ID, err)
 		}
 		if len(kalmanJSON) > 0 {
 			if err := json.Unmarshal(kalmanJSON, &t.KalmanState); err != nil {

@@ -76,6 +76,76 @@ func TestAlertJSON(t *testing.T) {
 	}
 }
 
+func TestObjectIDAndLabelJSON(t *testing.T) {
+	t.Run("SensorEvent ObjectID round-trips", func(t *testing.T) {
+		event := SensorEvent{
+			ID:         "gps-001",
+			ObjectID:   "alpha-1",
+			Type:       GPS,
+			Timestamp:  time.Date(2026, 3, 25, 14, 0, 0, 0, time.UTC),
+			Lat:        34.0522,
+			Lon:        -118.2437,
+			Confidence: 0.9,
+		}
+		data, err := json.Marshal(event)
+		if err != nil {
+			t.Fatalf("marshal: %v", err)
+		}
+		var decoded SensorEvent
+		if err := json.Unmarshal(data, &decoded); err != nil {
+			t.Fatalf("unmarshal: %v", err)
+		}
+		if decoded.ObjectID != "alpha-1" {
+			t.Errorf("got ObjectID %q, want %q", decoded.ObjectID, "alpha-1")
+		}
+	})
+	t.Run("SensorEvent omits object_id when empty", func(t *testing.T) {
+		event := SensorEvent{ID: "gps-001", Type: GPS, Confidence: 0.9}
+		data, err := json.Marshal(event)
+		if err != nil {
+			t.Fatalf("marshal: %v", err)
+		}
+		var m map[string]interface{}
+		if err := json.Unmarshal(data, &m); err != nil {
+			t.Fatalf("unmarshal: %v", err)
+		}
+		if _, ok := m["object_id"]; ok {
+			t.Error("object_id should be omitted when empty")
+		}
+	})
+	t.Run("Track Label round-trips", func(t *testing.T) {
+		track := Track{
+			ID:    "track-alpha-1",
+			Label: "alpha-1",
+		}
+		data, err := json.Marshal(track)
+		if err != nil {
+			t.Fatalf("marshal: %v", err)
+		}
+		var decoded Track
+		if err := json.Unmarshal(data, &decoded); err != nil {
+			t.Fatalf("unmarshal: %v", err)
+		}
+		if decoded.Label != "alpha-1" {
+			t.Errorf("got Label %q, want %q", decoded.Label, "alpha-1")
+		}
+	})
+	t.Run("Track omits label when empty", func(t *testing.T) {
+		track := Track{ID: "track-001"}
+		data, err := json.Marshal(track)
+		if err != nil {
+			t.Fatalf("marshal: %v", err)
+		}
+		var m map[string]interface{}
+		if err := json.Unmarshal(data, &m); err != nil {
+			t.Fatalf("unmarshal: %v", err)
+		}
+		if _, ok := m["label"]; ok {
+			t.Error("label should be omitted when empty")
+		}
+	})
+}
+
 func TestWSEnvelopeJSON(t *testing.T) {
 	env := WSEnvelope{
 		Type:      "track_update",

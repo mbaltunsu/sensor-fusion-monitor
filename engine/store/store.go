@@ -39,12 +39,13 @@ func (s *Store) Pool() *pgxpool.Pool {
 
 // InsertSensorEvent persists a raw SensorEvent into the sensor_events hypertable.
 func (s *Store) InsertSensorEvent(ctx context.Context, e types.SensorEvent) error {
-	const q = `INSERT INTO sensor_events (time, id, type, lat, lon, altitude, confidence, payload)
-	           VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`
+	const q = `INSERT INTO sensor_events (time, id, object_id, type, lat, lon, altitude, confidence, payload)
+	           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`
 
 	_, err := s.pool.Exec(ctx, q,
 		e.Timestamp,
 		e.ID,
+		e.ObjectID,
 		string(e.Type),
 		e.Lat,
 		e.Lon,
@@ -61,17 +62,20 @@ func (s *Store) InsertSensorEvent(ctx context.Context, e types.SensorEvent) erro
 // InsertTrack persists a fused Track into the fused_tracks hypertable.
 func (s *Store) InsertTrack(ctx context.Context, t types.Track) error {
 	const q = `INSERT INTO fused_tracks
-	           (time, track_id, fused_lat, fused_lon, fused_altitude, heading, speed, confidence, classification, sources, kalman_state)
-	           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`
+	           (time, track_id, object_id, label, fused_lat, fused_lon, fused_altitude, heading, speed, confidence, classification, sources, kalman_state)
+	           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)`
 
 	kalmanJSON, err := json.Marshal(t.KalmanState)
 	if err != nil {
 		return fmt.Errorf("store: marshal kalman state for track %s: %w", t.ID, err)
 	}
 
+	// Derive object_id from label (label is set to ObjectID at track creation).
 	_, err = s.pool.Exec(ctx, q,
 		t.LastSeen,
 		t.ID,
+		t.Label, // label holds the ObjectID value
+		t.Label,
 		t.FusedLat,
 		t.FusedLon,
 		t.FusedAltitude,

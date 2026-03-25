@@ -19,6 +19,7 @@ const (
 // SensorEvent is the raw event published to Kafka topic sensor.raw.
 type SensorEvent struct {
 	ID         string          `json:"id"`
+	ObjectID   string          `json:"object_id,omitempty"`
 	Type       SensorType      `json:"type"`
 	Timestamp  time.Time       `json:"timestamp"`
 	Lat        float64         `json:"lat"`
@@ -31,6 +32,7 @@ type SensorEvent struct {
 // Track is the fused object published to Kafka topic sensor.fused and stored in TimescaleDB.
 type Track struct {
 	ID             string    `json:"id"`
+	Label          string    `json:"label,omitempty"`
 	Sources        []string  `json:"sources"`
 	FusedLat       float64   `json:"fused_lat"`
 	FusedLon       float64   `json:"fused_lon"`
