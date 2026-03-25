@@ -1,0 +1,69 @@
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,700&display=swap');
+
+@import "tailwindcss";
+
+@theme inline {
+  /* Void Ops Color Palette */
+  --color-void-bg: #0A0A0F;
+  --color-void-surface: #12121A;
+  --color-void-surface-elevated: #1C1C2A;
+  --color-void-border: #2A2A3A;
+  --color-void-primary: #00FF88;
+  --color-void-data: #00D4FF;
+  --color-void-danger: #FF3366;
+  --color-void-warning: #FFAA00;
+  --color-void-text: #E0E0E0;
+  --color-void-muted: #6B6B7A;
+
+  /* Font */
+  --font-mono: 'JetBrains Mono', monospace;
+
+  /* Border radius — 2px max, sharp corners */
+  --radius: 2px;
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-lg: 2px;
+  --radius-xl: 2px;
+  --radius-2xl: 2px;
+  --radius-full: 9999px;
+}
+
+/* Base */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  font-family: 'JetBrains Mono', monospace;
+  background: #0A0A0F;
+  color: #E0E0E0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* Scrollbars */
+::-webkit-scrollbar { width: 3px; height: 3px; }
+::-webkit-scrollbar-track { background: #0A0A0F; }
+::-webkit-scrollbar-thumb { background: #2A2A3A; border-radius: 2px; }
+
+/* Text selection */
+::selection {
+  background: rgba(0, 255, 136, 0.2);
+  color: #E0E0E0;
+}
+
+/* Prevent text selection on labels/UI chrome */
+.no-select {
+  user-select: none;
+}
+
+/* Reduce motion */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
