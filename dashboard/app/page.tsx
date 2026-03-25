@@ -5,6 +5,7 @@ import { useTracks } from "@/hooks/useTracks";
 import { useAlerts } from "@/hooks/useAlerts";
 import { useSensors } from "@/hooks/useSensors";
 import { useWebSocket } from "@/hooks/useWebSocket";
+import { useScenario } from "@/hooks/useScenario";
 import { Sidebar } from "@/components/panels/Sidebar";
 import { RightPanel } from "@/components/panels/RightPanel";
 import { CesiumMap } from "@/components/map/CesiumMap";
@@ -76,6 +77,7 @@ export default function Page() {
   const { alerts } = useAlerts();
   const { sensors } = useSensors();
   const { connected } = useWebSocket();
+  const { status: scenarioStatus, loading: scenarioLoading, start, stop, restart } = useScenario();
 
   const criticalCount = alerts.filter((a) => a.severity === "critical").length;
 
@@ -211,18 +213,20 @@ export default function Page() {
 
           <div
             style={{
-              background: 'rgba(0,212,255,0.1)',
-              border: '1px solid rgba(0,212,255,0.3)',
+              background: scenarioStatus?.running
+                ? 'rgba(0,255,136,0.1)'
+                : 'rgba(255,170,0,0.1)',
+              border: `1px solid ${scenarioStatus?.running ? 'rgba(0,255,136,0.3)' : 'rgba(255,170,0,0.3)'}`,
               borderRadius: '2px',
               padding: '3px 8px',
               fontSize: '9px',
               fontWeight: 700,
-              color: '#00D4FF',
+              color: scenarioStatus?.running ? '#00FF88' : '#FFAA00',
               letterSpacing: '1px',
               userSelect: 'none',
             }}
           >
-            DEMO
+            {scenarioStatus?.running ? 'DEMO ▶' : 'DEMO ■'}
           </div>
 
           <div className="relative flex items-center">
@@ -497,7 +501,11 @@ export default function Page() {
             borderLeft: "1px solid #2A2A3A",
           }}
         >
-          <RightPanel tracks={tracks} alerts={alerts} />
+          <RightPanel
+            tracks={tracks}
+            alerts={alerts}
+            scenarioControls={{ status: scenarioStatus, loading: scenarioLoading, start, stop, restart }}
+          />
         </aside>
       </main>
 

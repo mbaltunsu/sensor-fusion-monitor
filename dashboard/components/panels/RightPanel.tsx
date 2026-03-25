@@ -2,17 +2,27 @@
 
 import { Track } from '@/hooks/useTracks';
 import { Alert } from '@/hooks/useAlerts';
+import { ScenarioStatus } from '@/hooks/useScenario';
 import { BentoStats } from './BentoStats';
 import { ConfidenceChart } from './ConfidenceChart';
 import { IncidentLog } from './IncidentLog';
 import { ScenarioPanel } from './ScenarioPanel';
 
+type ScenarioControls = {
+  status: ScenarioStatus | null;
+  loading: boolean;
+  start: () => void;
+  stop: () => void;
+  restart: () => void;
+};
+
 type Props = {
   tracks: Track[];
   alerts: Alert[];
+  scenarioControls: ScenarioControls;
 };
 
-export function RightPanel({ tracks, alerts }: Props) {
+export function RightPanel({ tracks, alerts, scenarioControls }: Props) {
   return (
     <>
       {/* Panel topbar */}
@@ -65,7 +75,7 @@ export function RightPanel({ tracks, alerts }: Props) {
 
       {/* Scroll body */}
       <div className="flex-1 overflow-y-auto" style={{ padding: '12px 14px' }}>
-        <ScenarioPanel tracks={tracks} />
+        <ScenarioPanel tracks={tracks} scenarioControls={scenarioControls} />
         <BentoStats tracks={tracks} />
         <ConfidenceChart tracks={tracks} />
         <IncidentLog alerts={alerts} />

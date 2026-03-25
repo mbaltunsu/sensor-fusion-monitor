@@ -1,9 +1,19 @@
 'use client';
 
 import { Track } from '@/hooks/useTracks';
+import { ScenarioStatus } from '@/hooks/useScenario';
+
+type ScenarioControls = {
+  status: ScenarioStatus | null;
+  loading: boolean;
+  start: () => void;
+  stop: () => void;
+  restart: () => void;
+};
 
 type Props = {
   tracks: Track[];
+  scenarioControls: ScenarioControls;
 };
 
 const CLASS_COLOR: Record<string, string> = {
@@ -41,7 +51,7 @@ function isDroneAlert(track: Track): boolean {
   return track.classification === 'drone' && (track.sources?.length ?? 0) < 3;
 }
 
-export function ScenarioPanel({ tracks }: Props) {
+export function ScenarioPanel({ tracks, scenarioControls }: Props) {
   const labeledTracks = tracks.filter((t) => t.label);
 
   return (
@@ -108,9 +118,102 @@ export function ScenarioPanel({ tracks }: Props) {
         </span>
       </div>
 
+      {/* Scenario control buttons */}
+      <div style={{ padding: '10px 12px 0' }}>
+        <div style={{ display: 'flex', gap: '6px', marginBottom: '12px' }}>
+          {!scenarioControls.status?.running ? (
+            <button
+              onClick={scenarioControls.start}
+              disabled={scenarioControls.loading}
+              style={{
+                flex: 1,
+                background: '#00FF88',
+                color: '#0A0A0F',
+                border: 'none',
+                borderRadius: '2px',
+                padding: '6px 12px',
+                fontFamily: "'JetBrains Mono', monospace",
+                fontSize: '10px',
+                fontWeight: 700,
+                letterSpacing: '1px',
+                textTransform: 'uppercase',
+                cursor: 'pointer',
+                transition: 'all 150ms',
+                opacity: scenarioControls.loading ? 0.5 : 1,
+              }}
+            >
+              {scenarioControls.loading ? 'STARTING...' : '▶ START SCENARIO'}
+            </button>
+          ) : (
+            <>
+              <button
+                onClick={scenarioControls.stop}
+                disabled={scenarioControls.loading}
+                style={{
+                  flex: 1,
+                  background: 'transparent',
+                  color: '#FF3366',
+                  border: '1px solid #FF3366',
+                  borderRadius: '2px',
+                  padding: '6px 8px',
+                  fontFamily: "'JetBrains Mono', monospace",
+                  fontSize: '10px',
+                  fontWeight: 700,
+                  letterSpacing: '1px',
+                  textTransform: 'uppercase',
+                  cursor: 'pointer',
+                  opacity: scenarioControls.loading ? 0.5 : 1,
+                }}
+              >
+                ■ STOP
+              </button>
+              <button
+                onClick={scenarioControls.restart}
+                disabled={scenarioControls.loading}
+                style={{
+                  flex: 1,
+                  background: 'transparent',
+                  color: '#00D4FF',
+                  border: '1px solid #00D4FF',
+                  borderRadius: '2px',
+                  padding: '6px 8px',
+                  fontFamily: "'JetBrains Mono', monospace",
+                  fontSize: '10px',
+                  fontWeight: 700,
+                  letterSpacing: '1px',
+                  textTransform: 'uppercase',
+                  cursor: 'pointer',
+                  opacity: scenarioControls.loading ? 0.5 : 1,
+                }}
+              >
+                ↻ RESTART
+              </button>
+            </>
+          )}
+        </div>
+
+        {scenarioControls.status?.running && (
+          <div style={{ fontSize: '9px', color: '#6B6B7A', marginBottom: '8px' }}>
+            ELAPSED: {Math.floor((scenarioControls.status.tick_count || 0) / 60)}m{' '}
+            {(scenarioControls.status.tick_count || 0) % 60}s
+          </div>
+        )}
+      </div>
+
       {/* Object list */}
       <div style={{ padding: '8px 0' }}>
-        {labeledTracks.length === 0 ? (
+        {!scenarioControls.status?.running && labeledTracks.length === 0 ? (
+          <div
+            style={{
+              textAlign: 'center',
+              padding: '20px 0',
+              color: '#6B6B7A',
+              fontSize: '11px',
+            }}
+          >
+            Press START to begin the tactical demonstration
+          </div>
+        ) : labeledTracks.length === 0 ? (
           <div
             style={{
               padding: '12px',
