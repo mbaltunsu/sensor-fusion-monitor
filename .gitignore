@@ -1,31 +1,66 @@
 # Go
 *.exe
+*.exe~
+*.dll
+*.so
+*.dylib
 *.test
 *.out
 /vendor/
 bin/
+dist/
+coverage.out
+coverage.html
 
-# Node
+# Node / Next.js
 node_modules/
 .next/
-dashboard/.next/
+out/
 dashboard/node_modules/
+dashboard/.next/
+dashboard/out/
+.npm
+.yarn/cache
+.yarn/unplugged
+.pnp.*
 
 # IDE
 .idea/
 .vscode/
 *.swp
+*.swo
+*.sublime-project
+*.sublime-workspace
 
-# Env
+# Environment / Secrets
 .env
 .env.local
+.env.*.local
+.env.development.local
+.env.test.local
+.env.production.local
+*.pem
+*.key
+secrets/
 
 # OS
 .DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
 Thumbs.db
+ehthumbs.db
+Desktop.ini
 
-# Docker volumes
+# Docker volumes and local data
 infra/data/
+infra/timescaledb/data/
 
-# Superpowers brainstorm sessions
+# Superpowers
 .superpowers/
+
+# Build artifacts
+*.tar.gz
+*.zip
+tmp/
