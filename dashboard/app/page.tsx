@@ -209,6 +209,22 @@ export default function Page() {
             {connected ? "LIVE" : "OFFLINE"}
           </div>
 
+          <div
+            style={{
+              background: 'rgba(0,212,255,0.1)',
+              border: '1px solid rgba(0,212,255,0.3)',
+              borderRadius: '2px',
+              padding: '3px 8px',
+              fontSize: '9px',
+              fontWeight: 700,
+              color: '#00D4FF',
+              letterSpacing: '1px',
+              userSelect: 'none',
+            }}
+          >
+            DEMO
+          </div>
+
           <div className="relative flex items-center">
             <span
               className="absolute left-2 pointer-events-none"

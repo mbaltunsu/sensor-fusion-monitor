@@ -5,6 +5,7 @@ import { Alert } from '@/hooks/useAlerts';
 import { BentoStats } from './BentoStats';
 import { ConfidenceChart } from './ConfidenceChart';
 import { IncidentLog } from './IncidentLog';
+import { ScenarioPanel } from './ScenarioPanel';
 
 type Props = {
   tracks: Track[];
@@ -64,6 +65,7 @@ export function RightPanel({ tracks, alerts }: Props) {
 
       {/* Scroll body */}
       <div className="flex-1 overflow-y-auto" style={{ padding: '12px 14px' }}>
+        <ScenarioPanel tracks={tracks} />
         <BentoStats tracks={tracks} />
         <ConfidenceChart tracks={tracks} />
         <IncidentLog alerts={alerts} />
