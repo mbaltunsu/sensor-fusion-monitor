@@ -32,12 +32,11 @@ function tickColor(eventType: TimelineEvent['event_type']): string {
 
 function formatTime(iso: string) {
   try {
-    return new Date(iso).toLocaleTimeString('en-US', {
-      hour12: false,
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-    });
+    const d = new Date(iso);
+    const h = String(d.getUTCHours()).padStart(2, '0');
+    const m = String(d.getUTCMinutes()).padStart(2, '0');
+    const s = String(d.getUTCSeconds()).padStart(2, '0');
+    return `${h}:${m}:${s}`;
   } catch {
     return iso;
   }
@@ -49,7 +48,7 @@ const FALLBACK_EVENTS: TimelineEvent[] = Array.from({ length: 12 }, (_, i) => ({
     ['fusion_lock', 'track_update', 'new_track', 'warning', 'critical'] as const
   )[i % 5],
   message: `Event ${i + 1}`,
-  timestamp: new Date(Date.now() - i * 30000).toISOString(),
+  timestamp: `2026-03-25T00:${String(59 - i).padStart(2, '0')}:00.000Z`,
 }));
 
 export function EventTimeline({ events: propEvents }: Props) {

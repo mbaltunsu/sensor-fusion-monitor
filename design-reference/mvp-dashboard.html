@@ -1,0 +1,1546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SENSOR FUSION // v2.4.1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,700&display=swap" rel="stylesheet"/>
+<style>
+/* =============================================
+   DESIGN SYSTEM — VOID OPS
+   ============================================= */
+:root {
+  --bg:               #0A0A0F;
+  --surface:          #12121A;
+  --surface-elevated: #1C1C2A;
+  --border:           #2A2A3A;
+  --primary:          #00FF88;
+  --data:             #00D4FF;
+  --danger:           #FF3366;
+  --warning:          #FFAA00;
+  --text:             #E0E0E0;
+  --muted:            #6B6B7A;
+
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+  --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+  --shadow-lg: 0 10px 15px rgba(0,0,0,0.1);
+
+  --glow-primary: 0 0 8px rgba(0,255,136,0.25);
+  --glow-data:    0 0 6px rgba(0,212,255,0.25);
+  --glow-danger:  0 0 6px rgba(255,51,102,0.3);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  font-family: 'JetBrains Mono', monospace;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* Scrollbars */
+::-webkit-scrollbar { width: 3px; height: 3px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+/* App Shell */
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* =============================================
+   TOP NAVBAR — 48px
+   ============================================= */
+#navbar {
+  height: 48px;
+  min-height: 48px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  z-index: 100;
+  flex-shrink: 0;
+}
+
+.navbar-left {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.navbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--primary);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  text-shadow: 0 0 12px rgba(0,255,136,0.4);
+  white-space: nowrap;
+}
+
+.brand-diamond {
+  width: 10px;
+  height: 10px;
+  background: var(--primary);
+  transform: rotate(45deg);
+  box-shadow: 0 0 8px rgba(0,255,136,0.6);
+  flex-shrink: 0;
+}
+
+.navbar-divider {
+  width: 1px;
+  height: 20px;
+  background: var(--border);
+}
+
+nav.nav-tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.nav-tab {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--muted);
+  padding: 14px 10px 12px;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: color 150ms ease, border-color 150ms ease;
+  display: inline-block;
+}
+
+.nav-tab:hover { color: var(--text); }
+
+.nav-tab.active {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+}
+
+.navbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.search-icon {
+  position: absolute;
+  left: 8px;
+  color: var(--muted);
+  font-size: 11px;
+  pointer-events: none;
+}
+
+.search-input {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 5px 10px 5px 26px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--text);
+  width: 180px;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+  outline: none;
+}
+
+.search-input::placeholder { color: var(--muted); }
+
+.search-input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px rgba(0,255,136,0.12);
+}
+
+.icon-btn {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 14px;
+  transition: color 150ms ease, background 150ms ease, border-color 150ms ease;
+}
+
+.icon-btn:hover {
+  color: var(--text);
+  background: var(--surface-elevated);
+  border-color: var(--border);
+}
+
+.clearance-badge {
+  background: rgba(0,255,136,0.08);
+  border: 1px solid rgba(0,255,136,0.3);
+  border-radius: 2px;
+  padding: 4px 8px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--primary);
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+/* =============================================
+   MAIN AREA
+   ============================================= */
+#main {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+
+/* =============================================
+   LEFT SIDEBAR — 220px
+   ============================================= */
+#sidebar {
+  width: 220px;
+  min-width: 220px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.sidebar-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 0;
+}
+
+.sidebar-section {
+  padding: 0 12px;
+  margin-bottom: 20px;
+}
+
+.section-label {
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sensor-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-left: 2px solid transparent;
+  border-radius: 0 2px 2px 0;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease;
+  margin-bottom: 2px;
+}
+
+.sensor-item:hover { background: var(--surface-elevated); }
+
+.sensor-item.active {
+  background: var(--surface-elevated);
+  border-left-color: var(--primary);
+  box-shadow: var(--glow-primary);
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.dot-green  { background: var(--primary); }
+.dot-amber  { background: var(--warning); }
+.dot-red    { background: var(--danger); }
+
+.sensor-label {
+  flex: 1;
+  font-size: 11px;
+  color: var(--text);
+  letter-spacing: 0.3px;
+}
+
+.sensor-signal {
+  font-size: 10px;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.sensor-item.active .sensor-signal { color: var(--primary); }
+
+/* Signal bars */
+.signal-bar-wrap {
+  display: flex;
+  align-items: flex-end;
+  gap: 1px;
+  height: 12px;
+}
+
+.signal-bar {
+  width: 3px;
+  background: var(--border);
+  border-radius: 1px;
+  transition: background 150ms;
+}
+
+.signal-bar.active-bar { background: var(--primary); }
+.signal-bar.warning-bar { background: var(--warning); }
+
+/* Filter chips */
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(0,212,255,0.08);
+  border: 1px solid rgba(0,212,255,0.2);
+  border-radius: 2px;
+  padding: 3px 6px;
+  font-size: 9px;
+  letter-spacing: 0.5px;
+  color: var(--data);
+  cursor: pointer;
+  transition: background 150ms, border-color 150ms;
+}
+
+.chip:hover {
+  background: rgba(0,212,255,0.14);
+  border-color: rgba(0,212,255,0.4);
+}
+
+.chip-x {
+  font-size: 9px;
+  color: var(--muted);
+  line-height: 1;
+}
+
+.chip-x:hover { color: var(--danger); }
+
+/* Sidebar footer — operator card */
+.sidebar-footer {
+  padding: 10px 12px;
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.operator-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 8px 10px;
+}
+
+.avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 2px;
+  background: rgba(0,255,136,0.12);
+  border: 1px solid rgba(0,255,136,0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--primary);
+  flex-shrink: 0;
+  letter-spacing: 0;
+}
+
+.operator-info { flex: 1; min-width: 0; }
+
+.operator-name {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: 0.3px;
+}
+
+.operator-clearance {
+  font-size: 9px;
+  color: var(--primary);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  margin-top: 1px;
+}
+
+/* =============================================
+   MAP CENTER
+   ============================================= */
+#map-center {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 60% 50% at 50% 50%, rgba(0,255,136,0.04) 0%, transparent 70%),
+    radial-gradient(ellipse 100% 100% at 50% 50%, #0a0f1a 0%, #060810 100%);
+}
+
+/* Grid overlay */
+#map-center::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0,255,136,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,255,136,0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Subtle radial sweep */
+#map-center::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle 500px at 50% 50%, rgba(0,255,136,0.02) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 1;
+  animation: radar-sweep 6s ease-in-out infinite alternate;
+}
+
+@keyframes radar-sweep {
+  0%   { opacity: 0.4; transform: scale(0.9); }
+  100% { opacity: 1; transform: scale(1.1); }
+}
+
+/* Sector lines */
+.map-sector-line-h {
+  position: absolute;
+  left: 0; right: 0;
+  height: 1px;
+  background: rgba(0,212,255,0.06);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.map-sector-line-v {
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 1px;
+  background: rgba(0,212,255,0.06);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Map range rings */
+.range-ring {
+  position: absolute;
+  border: 1px solid rgba(0,255,136,0.06);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  left: 50%; top: 50%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Track markers */
+.track-marker {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 10;
+  cursor: pointer;
+}
+
+.marker-outer {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.marker-pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  animation: pulse-ring 2s ease-out infinite;
+  opacity: 0;
+}
+
+@keyframes pulse-ring {
+  0%   { transform: scale(1);   opacity: 0.6; }
+  70%  { transform: scale(1.8); opacity: 0; }
+  100% { transform: scale(1.8); opacity: 0; }
+}
+
+.marker-diamond {
+  width: 12px;
+  height: 12px;
+  transform: rotate(45deg);
+  position: relative;
+  z-index: 2;
+}
+
+.marker-label {
+  margin-top: 5px;
+  background: rgba(10,10,15,0.9);
+  border: 1px solid;
+  border-radius: 2px;
+  padding: 2px 6px;
+  font-size: 9px;
+  letter-spacing: 0.8px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-transform: uppercase;
+}
+
+/* GPS — green */
+.marker-gps .marker-diamond { background: var(--primary); box-shadow: 0 0 8px rgba(0,255,136,0.6); }
+.marker-gps .marker-pulse   { background: rgba(0,255,136,0.3); }
+.marker-gps .marker-label   { color: var(--primary); border-color: rgba(0,255,136,0.3); }
+
+/* Radar — cyan */
+.marker-radar .marker-diamond { background: var(--data); box-shadow: 0 0 8px rgba(0,212,255,0.6); }
+.marker-radar .marker-pulse   { background: rgba(0,212,255,0.3); }
+.marker-radar .marker-label   { color: var(--data); border-color: rgba(0,212,255,0.3); }
+
+/* Drone — amber */
+.marker-drone .marker-diamond { background: var(--warning); box-shadow: 0 0 8px rgba(255,170,0,0.6); }
+.marker-drone .marker-pulse   { background: rgba(255,170,0,0.3); }
+.marker-drone .marker-label   { color: var(--warning); border-color: rgba(255,170,0,0.3); }
+
+/* Telemetry card — top left of map */
+#telemetry-card {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 20;
+  background: rgba(18,18,26,0.92);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 10px 12px;
+  min-width: 200px;
+  backdrop-filter: blur(4px);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+}
+
+.tele-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--primary);
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+
+.tele-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--primary);
+  animation: blink 1.5s step-end infinite;
+  flex-shrink: 0;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.2; }
+}
+
+.tele-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 12px;
+}
+
+.tele-field { }
+
+.tele-key {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--muted);
+  margin-bottom: 1px;
+}
+
+.tele-val {
+  font-size: 11px;
+  color: var(--text);
+}
+
+.tele-val.good { color: var(--primary); }
+.tele-val.info { color: var(--data); }
+
+/* Map controls — top right */
+#map-controls {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.map-ctrl-btn {
+  width: 32px;
+  height: 32px;
+  background: rgba(18,18,26,0.92);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  font-size: 14px;
+  cursor: pointer;
+  transition: color 150ms, border-color 150ms, background 150ms;
+  backdrop-filter: blur(4px);
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+}
+
+.map-ctrl-btn:hover {
+  color: var(--primary);
+  border-color: rgba(0,255,136,0.35);
+  background: rgba(0,255,136,0.08);
+}
+
+/* Map sector label */
+.map-sector-badge {
+  position: absolute;
+  bottom: 14px;
+  left: 14px;
+  z-index: 20;
+  display: flex;
+  gap: 8px;
+}
+
+.sector-info {
+  background: rgba(18,18,26,0.88);
+  border: 1px solid var(--border);
+  border-left: 2px solid var(--data);
+  border-radius: 2px;
+  padding: 5px 8px;
+  backdrop-filter: blur(4px);
+}
+
+.sector-key {
+  font-size: 8px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+.sector-val {
+  font-size: 11px;
+  color: var(--text);
+  font-weight: 500;
+}
+
+/* =============================================
+   RIGHT PANEL — 360px
+   ============================================= */
+#right-panel {
+  width: 360px;
+  min-width: 360px;
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.panel-topbar {
+  padding: 12px 14px 10px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.panel-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.active-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(0,255,136,0.08);
+  border: 1px solid rgba(0,255,136,0.25);
+  border-radius: 2px;
+  padding: 2px 7px;
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--primary);
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+
+.badge-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--primary);
+  animation: blink 1.5s step-end infinite;
+}
+
+.panel-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 14px;
+}
+
+/* Bento grid */
+.bento-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.bento-card {
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 10px 12px;
+  transition: border-color 150ms, box-shadow 150ms;
+}
+
+.bento-card:hover {
+  border-color: rgba(0,255,136,0.2);
+}
+
+.bento-card.col-span-2 { grid-column: span 2; }
+
+.bento-card.primary-card {
+  border-color: rgba(0,255,136,0.2);
+  box-shadow: 0 0 12px rgba(0,255,136,0.08);
+}
+
+.bento-key {
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.bento-val {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -1px;
+}
+
+.bento-val.primary { color: var(--primary); }
+.bento-val.text    { color: var(--text); }
+.bento-val.data    { color: var(--data); }
+.bento-val.warning { color: var(--warning); }
+
+.bento-sub {
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.bento-trend {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 10px;
+  color: var(--primary);
+  margin-top: 4px;
+  font-weight: 500;
+}
+
+.bento-val-sm {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  line-height: 1;
+}
+
+/* Confidence trend bar chart */
+.chart-section {
+  margin-bottom: 14px;
+}
+
+.subsection-label {
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 10px;
+}
+
+.bar-chart {
+  height: 64px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 6px 8px 4px;
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.bar-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  height: 100%;
+  justify-content: flex-end;
+}
+
+.bar {
+  width: 100%;
+  background: var(--primary);
+  border-radius: 1px 1px 0 0;
+  min-height: 4px;
+  transition: opacity 150ms;
+  opacity: 0.7;
+}
+
+.bar:hover { opacity: 1; }
+
+.bar.current { opacity: 1; box-shadow: 0 0 6px rgba(0,255,136,0.4); }
+
+.bar-label {
+  font-size: 7px;
+  color: var(--muted);
+  letter-spacing: 0;
+  text-align: center;
+}
+
+/* Confidence text row */
+.conf-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 4px;
+}
+
+.conf-percent {
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 0.3px;
+}
+
+/* Incident log */
+.incident-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 14px;
+}
+
+.incident-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 7px 8px;
+  border-radius: 2px;
+  border-left: 2px solid;
+  transition: background 150ms;
+  cursor: pointer;
+}
+
+.incident-item:hover { filter: brightness(1.15); }
+
+.incident-item.critical {
+  border-left-color: var(--danger);
+  background: rgba(255,51,102,0.07);
+}
+
+.incident-item.warning {
+  border-left-color: var(--warning);
+  background: rgba(255,170,0,0.07);
+}
+
+.incident-item.info {
+  border-left-color: var(--data);
+  background: rgba(0,212,255,0.06);
+}
+
+.incident-item.success {
+  border-left-color: var(--primary);
+  background: rgba(0,255,136,0.06);
+}
+
+.incident-body { flex: 1; min-width: 0; }
+
+.incident-title {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text);
+  margin-bottom: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.incident-meta {
+  font-size: 9px;
+  color: var(--muted);
+  letter-spacing: 0.3px;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.incident-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 4px;
+}
+
+.incident-dot.critical { background: var(--danger); }
+.incident-dot.warning  { background: var(--warning); }
+.incident-dot.info     { background: var(--data); }
+.incident-dot.success  { background: var(--primary); }
+
+/* Action buttons */
+.action-row {
+  display: flex;
+  gap: 6px;
+  padding-top: 4px;
+  flex-shrink: 0;
+}
+
+.btn-primary {
+  flex: 1;
+  background: var(--primary);
+  color: #0A0A0F;
+  border: none;
+  border-radius: 2px;
+  padding: 10px 16px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: box-shadow 150ms ease, opacity 150ms ease;
+}
+
+.btn-primary:hover { box-shadow: 0 0 16px rgba(0,255,136,0.45); }
+.btn-primary:active { opacity: 0.85; }
+
+.btn-secondary {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 10px 12px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  cursor: pointer;
+  transition: border-color 150ms ease, color 150ms ease;
+  line-height: 1;
+}
+
+.btn-secondary:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+/* =============================================
+   FOOTER — 32px
+   ============================================= */
+#footer {
+  height: 32px;
+  min-height: 32px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  flex-shrink: 0;
+  z-index: 50;
+}
+
+.footer-brand {
+  font-size: 9px;
+  color: var(--muted);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.footer-links {
+  display: flex;
+  gap: 16px;
+}
+
+.footer-link {
+  font-size: 9px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 150ms ease;
+}
+
+.footer-link:hover { color: var(--text); }
+
+.footer-status {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--primary);
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+
+.footer-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--primary);
+  box-shadow: 0 0 6px rgba(0,255,136,0.6);
+}
+
+/* =============================================
+   ANIMATIONS — prefers-reduced-motion
+   ============================================= */
+@media (prefers-reduced-motion: reduce) {
+  .tele-dot,
+  .badge-dot,
+  .marker-pulse,
+  #map-center::after {
+    animation: none;
+  }
+}
+
+/* Focus states for accessibility */
+.nav-tab:focus,
+.icon-btn:focus,
+.btn-primary:focus,
+.btn-secondary:focus,
+.map-ctrl-btn:focus,
+.sensor-item:focus {
+  outline: 2px solid rgba(0,255,136,0.5);
+  outline-offset: 2px;
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ NAVBAR ============ -->
+  <header id="navbar">
+    <div class="navbar-left">
+      <div class="navbar-brand">
+        <div class="brand-diamond"></div>
+        SENSOR FUSION
+      </div>
+      <div class="navbar-divider"></div>
+      <nav class="nav-tabs" role="navigation" aria-label="Primary navigation">
+        <a class="nav-tab active" href="#" aria-current="page">Map</a>
+        <a class="nav-tab" href="#">Analytics</a>
+        <a class="nav-tab" href="#">Sensors</a>
+        <a class="nav-tab" href="#">Alerts</a>
+        <a class="nav-tab" href="#">Reports</a>
+      </nav>
+    </div>
+
+    <div class="navbar-right">
+      <div class="search-wrap">
+        <span class="search-icon">&#9906;</span>
+        <input
+          class="search-input"
+          type="text"
+          placeholder="Search tracks, sensors..."
+          aria-label="Global search"
+        />
+      </div>
+      <button class="icon-btn" title="Alerts" aria-label="Alerts">
+        <!-- Bell -->
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+        </svg>
+      </button>
+      <button class="icon-btn" title="Settings" aria-label="Settings">
+        <!-- Gear -->
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+      </button>
+      <div class="clearance-badge">OP-7 // L4</div>
+    </div>
+  </header>
+
+  <!-- ============ MAIN ============ -->
+  <main id="main">
+
+    <!-- === SIDEBAR === -->
+    <aside id="sidebar" aria-label="Sensor sources">
+      <div class="sidebar-body">
+
+        <!-- Sensor Sources -->
+        <div class="sidebar-section">
+          <div class="section-label">Sensor Sources</div>
+
+          <!-- GPS Network — active -->
+          <div class="sensor-item active" role="button" tabindex="0" aria-pressed="true">
+            <span class="status-dot dot-green"></span>
+            <span class="sensor-label">GPS Network</span>
+            <span class="sensor-signal">98%</span>
+          </div>
+
+          <!-- Radar Array -->
+          <div class="sensor-item" role="button" tabindex="0" aria-pressed="false">
+            <span class="status-dot dot-green"></span>
+            <span class="sensor-label">Radar Array</span>
+            <span class="sensor-signal">82%</span>
+          </div>
+
+          <!-- Drone Fleet -->
+          <div class="sensor-item" role="button" tabindex="0" aria-pressed="false">
+            <span class="status-dot dot-amber"></span>
+            <span class="sensor-label">Drone Fleet</span>
+            <span class="sensor-signal">64%</span>
+          </div>
+
+          <!-- Network Sensors -->
+          <div class="sensor-item" role="button" tabindex="0" aria-pressed="false">
+            <span class="status-dot dot-green"></span>
+            <span class="sensor-label">Network Sensors</span>
+            <span class="sensor-signal">91%</span>
+          </div>
+
+          <!-- Thermal Grid -->
+          <div class="sensor-item" role="button" tabindex="0" aria-pressed="false">
+            <span class="status-dot dot-red"></span>
+            <span class="sensor-label">Thermal Grid</span>
+            <span class="sensor-signal">OFF</span>
+          </div>
+        </div>
+
+        <!-- Active Filters -->
+        <div class="sidebar-section">
+          <div class="section-label">Active Filters</div>
+          <div class="filter-chips">
+            <span class="chip" role="button" tabindex="0" aria-label="Remove filter REGION SECTOR-7">
+              REGION: SECTOR-7
+              <span class="chip-x" aria-hidden="true">&#x2715;</span>
+            </span>
+            <span class="chip" role="button" tabindex="0" aria-label="Remove filter LVL CRITICAL">
+              LVL: CRITICAL
+              <span class="chip-x" aria-hidden="true">&#x2715;</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Sensor signal strength bars — visual summary -->
+        <div class="sidebar-section">
+          <div class="section-label">Signal Overview</div>
+          <div style="display:flex; flex-direction:column; gap:6px;">
+
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span style="font-size:9px;color:var(--muted);width:56px;letter-spacing:0.5px;">GPS</span>
+              <div style="flex:1;height:4px;background:var(--border);border-radius:1px;overflow:hidden;">
+                <div style="height:100%;width:98%;background:var(--primary);box-shadow:0 0 4px rgba(0,255,136,0.4);"></div>
+              </div>
+              <span style="font-size:9px;color:var(--primary);width:26px;text-align:right;">98%</span>
+            </div>
+
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span style="font-size:9px;color:var(--muted);width:56px;letter-spacing:0.5px;">RADAR</span>
+              <div style="flex:1;height:4px;background:var(--border);border-radius:1px;overflow:hidden;">
+                <div style="height:100%;width:82%;background:var(--data);box-shadow:0 0 4px rgba(0,212,255,0.4);"></div>
+              </div>
+              <span style="font-size:9px;color:var(--data);width:26px;text-align:right;">82%</span>
+            </div>
+
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span style="font-size:9px;color:var(--muted);width:56px;letter-spacing:0.5px;">DRONE</span>
+              <div style="flex:1;height:4px;background:var(--border);border-radius:1px;overflow:hidden;">
+                <div style="height:100%;width:64%;background:var(--warning);box-shadow:0 0 4px rgba(255,170,0,0.4);"></div>
+              </div>
+              <span style="font-size:9px;color:var(--warning);width:26px;text-align:right;">64%</span>
+            </div>
+
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span style="font-size:9px;color:var(--muted);width:56px;letter-spacing:0.5px;">NETWORK</span>
+              <div style="flex:1;height:4px;background:var(--border);border-radius:1px;overflow:hidden;">
+                <div style="height:100%;width:91%;background:var(--primary);box-shadow:0 0 4px rgba(0,255,136,0.4);"></div>
+              </div>
+              <span style="font-size:9px;color:var(--primary);width:26px;text-align:right;">91%</span>
+            </div>
+
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span style="font-size:9px;color:var(--muted);width:56px;letter-spacing:0.5px;">THERMAL</span>
+              <div style="flex:1;height:4px;background:var(--border);border-radius:1px;overflow:hidden;">
+                <div style="height:100%;width:0%;background:var(--danger);"></div>
+              </div>
+              <span style="font-size:9px;color:var(--danger);width:26px;text-align:right;">0%</span>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Operator card -->
+      <div class="sidebar-footer">
+        <div class="operator-card">
+          <div class="avatar" aria-hidden="true">OC</div>
+          <div class="operator-info">
+            <div class="operator-name">OPS COMMANDER</div>
+            <div class="operator-clearance">Level 4 Clearance</div>
+          </div>
+          <!-- Logout icon -->
+          <button class="icon-btn" title="Logout" aria-label="Logout" style="width:24px;height:24px;flex-shrink:0;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+              <polyline points="16 17 21 12 16 7"/>
+              <line x1="21" y1="12" x2="9" y2="12"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- === MAP CENTER === -->
+    <section id="map-center" aria-label="Tactical map">
+
+      <!-- Sector lines for grid feel -->
+      <div class="map-sector-line-h" style="top:33.3%;"></div>
+      <div class="map-sector-line-h" style="top:66.6%;"></div>
+      <div class="map-sector-line-v" style="left:33.3%;"></div>
+      <div class="map-sector-line-v" style="left:66.6%;"></div>
+
+      <!-- Range rings -->
+      <div class="range-ring" style="width:160px;height:160px;"></div>
+      <div class="range-ring" style="width:320px;height:320px;"></div>
+      <div class="range-ring" style="width:500px;height:500px;"></div>
+
+      <!-- GPS-01 marker -->
+      <div
+        class="track-marker marker-gps"
+        style="top:42%; left:44%;"
+        title="GPS-01"
+        role="button"
+        tabindex="0"
+        aria-label="GPS track GPS-01"
+      >
+        <div class="marker-outer">
+          <div class="marker-pulse"></div>
+          <div class="marker-diamond"></div>
+        </div>
+        <div class="marker-label">GPS-01</div>
+      </div>
+
+      <!-- RDR-07 marker -->
+      <div
+        class="track-marker marker-radar"
+        style="top:33%; left:58%;"
+        title="RDR-07"
+        role="button"
+        tabindex="0"
+        aria-label="Radar track RDR-07"
+      >
+        <div class="marker-outer">
+          <div class="marker-pulse"></div>
+          <div class="marker-diamond"></div>
+        </div>
+        <div class="marker-label">RDR-07</div>
+      </div>
+
+      <!-- DRN-03 marker -->
+      <div
+        class="track-marker marker-drone"
+        style="top:55%; left:38%;"
+        title="DRN-03"
+        role="button"
+        tabindex="0"
+        aria-label="Drone track DRN-03"
+      >
+        <div class="marker-outer">
+          <div class="marker-pulse"></div>
+          <div class="marker-diamond"></div>
+        </div>
+        <div class="marker-label">DRN-03</div>
+      </div>
+
+      <!-- Telemetry card -->
+      <div id="telemetry-card" role="complementary" aria-label="Live telemetry Node-774">
+        <div class="tele-header">
+          <div class="tele-dot"></div>
+          Live Telemetry: Node-774
+        </div>
+        <div class="tele-grid">
+          <div class="tele-field">
+            <div class="tele-key">Lat / Long</div>
+            <div class="tele-val">51.5074&deg; N</div>
+            <div class="tele-val" style="font-size:10px;color:var(--muted);">0.1278&deg; W</div>
+          </div>
+          <div class="tele-field">
+            <div class="tele-key">Velocity</div>
+            <div class="tele-val info">4.2 m/s</div>
+          </div>
+          <div class="tele-field">
+            <div class="tele-key">Fusion Conf.</div>
+            <div class="tele-val good">91.4%</div>
+          </div>
+          <div class="tele-field">
+            <div class="tele-key">Uptime</div>
+            <div class="tele-val">142:12:04</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Map controls -->
+      <div id="map-controls" role="group" aria-label="Map controls">
+        <button class="map-ctrl-btn" title="Zoom in" aria-label="Zoom in">+</button>
+        <button class="map-ctrl-btn" title="Zoom out" aria-label="Zoom out">&minus;</button>
+        <button class="map-ctrl-btn" title="Layers" aria-label="Toggle layers">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+            <polyline points="2 17 12 22 22 17"/>
+            <polyline points="2 12 12 17 22 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Sector badge bottom left -->
+      <div class="map-sector-badge">
+        <div class="sector-info">
+          <div class="sector-key">Sector</div>
+          <div class="sector-val">SECTOR-7</div>
+        </div>
+        <div class="sector-info" style="border-left-color:var(--warning);">
+          <div class="sector-key">Resolution</div>
+          <div class="sector-val">LVL-4</div>
+        </div>
+        <div class="sector-info" style="border-left-color:var(--primary);">
+          <div class="sector-key">Coord System</div>
+          <div class="sector-val">WGS-84</div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- === RIGHT PANEL === -->
+    <aside id="right-panel" aria-label="Track analysis">
+
+      <div class="panel-topbar">
+        <span class="panel-title">Track Analysis</span>
+        <span class="active-badge">
+          <span class="badge-dot"></span>
+          Active
+        </span>
+      </div>
+
+      <div class="panel-scroll">
+
+        <!-- Bento stats grid -->
+        <div class="bento-grid">
+
+          <!-- Fusion Score — full width -->
+          <div class="bento-card col-span-2 primary-card">
+            <div class="bento-key">Fusion Score</div>
+            <div class="bento-val primary">91.4<span style="font-size:16px;font-weight:400;color:var(--muted);margin-left:2px;">%</span></div>
+            <div class="bento-trend">&#x25B4; +2.3% vs last cycle</div>
+          </div>
+
+          <!-- Active Tracks -->
+          <div class="bento-card">
+            <div class="bento-key">Active Tracks</div>
+            <div class="bento-val-sm text" style="font-size:22px;">7</div>
+            <div class="bento-sub">4 confirmed</div>
+          </div>
+
+          <!-- False Positives -->
+          <div class="bento-card">
+            <div class="bento-key">False Pos.</div>
+            <div class="bento-val-sm primary" style="font-size:18px;">0.02%</div>
+            <div class="bento-sub">&#x2713; Low</div>
+          </div>
+
+          <!-- Kalman Delta -->
+          <div class="bento-card">
+            <div class="bento-key">Kalman &Delta;</div>
+            <div class="bento-val-sm data" style="font-size:20px;">14<span style="font-size:11px;color:var(--muted);"> ms</span></div>
+            <div class="bento-sub">Nominal</div>
+          </div>
+
+          <!-- Packet Loss -->
+          <div class="bento-card">
+            <div class="bento-key">Packet Loss</div>
+            <div class="bento-val-sm primary" style="font-size:18px;">0.0002%</div>
+            <div class="bento-sub">&#x2713; Healthy</div>
+          </div>
+
+        </div>
+
+        <!-- Confidence Trend Chart -->
+        <div class="chart-section">
+          <div class="subsection-label">Confidence Trend</div>
+          <div class="bar-chart" role="img" aria-label="Confidence trend bar chart over 8 cycles">
+            <div class="bar-wrap">
+              <div class="bar" style="height:45%;"></div>
+              <div class="bar-label">T-7</div>
+            </div>
+            <div class="bar-wrap">
+              <div class="bar" style="height:62%;"></div>
+              <div class="bar-label">T-6</div>
+            </div>
+            <div class="bar-wrap">
+              <div class="bar" style="height:55%;"></div>
+              <div class="bar-label">T-5</div>
+            </div>
+            <div class="bar-wrap">
+              <div class="bar" style="height:70%;"></div>
+              <div class="bar-label">T-4</div>
+            </div>
+            <div class="bar-wrap">
+              <div class="bar" style="height:80%;"></div>
+              <div class="bar-label">T-3</div>
+            </div>
+            <div class="bar-wrap">
+              <div class="bar" style="height:88%;"></div>
+              <div class="bar-label">T-2</div>
+            </div>
+            <div class="bar-wrap">
+              <div class="bar" style="height:78%;"></div>
+              <div class="bar-label">T-1</div>
+            </div>
+            <div class="bar-wrap">
+              <div class="bar current" style="height:95%;"></div>
+              <div class="bar-label" style="color:var(--primary);">NOW</div>
+            </div>
+          </div>
+          <div class="conf-row">
+            <span class="conf-percent">Min: 45%</span>
+            <span class="conf-percent">Avg: 72%</span>
+            <span class="conf-percent" style="color:var(--primary);">Cur: 91.4%</span>
+          </div>
+        </div>
+
+        <!-- Incident Log -->
+        <div class="subsection-label">Incident Log</div>
+        <div class="incident-list">
+
+          <div class="incident-item critical" role="button" tabindex="0">
+            <span class="incident-dot critical" aria-hidden="true"></span>
+            <div class="incident-body">
+              <div class="incident-title">Unknown Aerial Track Detected</div>
+              <div class="incident-meta">14:02:44 &middot; SEC-09-BETA &middot; ENGAGING OPTICS</div>
+            </div>
+          </div>
+
+          <div class="incident-item warning" role="button" tabindex="0">
+            <span class="incident-dot warning" aria-hidden="true"></span>
+            <div class="incident-body">
+              <div class="incident-title">Drone Fleet Signal Degraded</div>
+              <div class="incident-meta">13:58:12 &middot; DRN-03 &middot; SIG: -84dBm</div>
+            </div>
+          </div>
+
+          <div class="incident-item info" role="button" tabindex="0">
+            <span class="incident-dot info" aria-hidden="true"></span>
+            <div class="incident-body">
+              <div class="incident-title">Satellite Handshake Verified</div>
+              <div class="incident-meta">13:52:30 &middot; Node-774 &middot; LINK NOMINAL</div>
+            </div>
+          </div>
+
+          <div class="incident-item success" role="button" tabindex="0">
+            <span class="incident-dot success" aria-hidden="true"></span>
+            <div class="incident-body">
+              <div class="incident-title">System Diagnostic Complete</div>
+              <div class="incident-meta">13:45:00 &middot; ALL_NODES &middot; 0 ERRORS</div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Action buttons -->
+        <div class="action-row">
+          <button class="btn-primary" aria-label="Execute sensor fusion">
+            &#9654; Execute Fusion
+          </button>
+          <button class="btn-secondary" aria-label="More options" title="More options">
+            &#8943;
+          </button>
+        </div>
+
+      </div>
+    </aside>
+
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer id="footer" role="contentinfo">
+    <span class="footer-brand">&copy; Sensor Fusion Sys v2.4.1</span>
+    <nav class="footer-links" aria-label="Footer navigation">
+      <a class="footer-link" href="#">System Status</a>
+      <a class="footer-link" href="#">API Docs</a>
+      <a class="footer-link" href="#">Security</a>
+    </nav>
+    <div class="footer-status">
+      <div class="footer-status-dot"></div>
+      All Systems Operational
+    </div>
+  </footer>
+
+</div>
+</body>
+</html>

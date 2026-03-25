@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SENSOR FUSION COMMAND</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&amp;family=Space+Grotesk:wght@300;400;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "on-secondary": "#003642",
+                        "on-tertiary-container": "#c40044",
+                        "error": "#ffb4ab",
+                        "on-secondary-fixed-variant": "#004e5f",
+                        "tertiary-fixed": "#ffd9dc",
+                        "surface": "#131318",
+                        "primary-fixed": "#60ff99",
+                        "surface-bright": "#39383e",
+                        "surface-tint": "#00e479",
+                        "surface-container-highest": "#35343a",
+                        "on-tertiary": "#670020",
+                        "on-tertiary-fixed-variant": "#910030",
+                        "secondary-container": "#00d2fd",
+                        "on-primary-fixed": "#00210c",
+                        "primary-container": "#00ff88",
+                        "surface-container-low": "#1b1b20",
+                        "on-error": "#690005",
+                        "on-secondary-container": "#005669",
+                        "secondary-fixed-dim": "#3cd7ff",
+                        "primary-fixed-dim": "#00e479",
+                        "outline": "#849585",
+                        "on-error-container": "#ffdad6",
+                        "on-primary": "#003919",
+                        "primary": "#f1ffef",
+                        "on-surface": "#e4e1e9",
+                        "surface-container": "#1f1f25",
+                        "background": "#131318",
+                        "secondary": "#a2e7ff",
+                        "tertiary-container": "#ffd4d7",
+                        "on-secondary-fixed": "#001f27",
+                        "surface-container-high": "#2a292f",
+                        "inverse-on-surface": "#303036",
+                        "outline-variant": "#3b4b3d",
+                        "on-tertiary-fixed": "#400011",
+                        "on-surface-variant": "#b9cbb9",
+                        "on-background": "#e4e1e9",
+                        "tertiary": "#fffaf9",
+                        "on-primary-fixed-variant": "#005228",
+                        "on-primary-container": "#007139",
+                        "inverse-surface": "#e4e1e9",
+                        "surface-dim": "#131318",
+                        "secondary-fixed": "#b4ebff",
+                        "surface-container-lowest": "#0e0e13",
+                        "inverse-primary": "#006d37",
+                        "error-container": "#93000a",
+                        "tertiary-fixed-dim": "#ffb2ba",
+                        "surface-variant": "#35343a"
+                    },
+                    fontFamily: {
+                        "headline": ["JetBrains Mono"],
+                        "body": ["JetBrains Mono"],
+                        "label": ["JetBrains Mono"]
+                    },
+                    borderRadius: { "DEFAULT": "0px", "lg": "0px", "xl": "0px", "full": "9999px" },
+                },
+            },
+        }
+    </script>
+<style>
+        body { font-family: 'JetBrains Mono', monospace; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        .scanline {
+            width: 100%;
+            height: 2px;
+            background: rgba(0, 255, 136, 0.1);
+            position: absolute;
+            top: 0;
+            z-index: 10;
+            pointer-events: none;
+        }
+        .data-grid-bg {
+            background-image: radial-gradient(circle, #1b1b20 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+    </style>
+</head>
+<body class="bg-surface-dim text-on-surface selection:bg-primary-container selection:text-on-primary-container min-h-screen overflow-hidden">
+<!-- Top Navigation Anchor -->
+<header class="fixed top-0 w-full z-50 bg-slate-950/90 backdrop-blur-xl flex justify-between items-center px-6 py-3 shadow-[0_4px_20px_rgba(0,0,0,0.5)]">
+<div class="flex items-center gap-4">
+<span class="text-emerald-400 font-black tracking-tighter text-xl shadow-[0_0_15px_rgba(0,255,136,0.3)]">◈ SENSOR FUSION COMMAND</span>
+<div class="h-4 w-[1px] bg-outline-variant/30"></div>
+<span class="text-slate-500 font-mono text-xs tracking-widest uppercase">SECURE_LINK: ACTIVE</span>
+</div>
+<nav class="hidden md:flex items-center gap-8">
+<a class="text-emerald-400 border-b-2 border-emerald-400 pb-1 font-mono uppercase tracking-widest text-sm transition-colors duration-100" href="#">TELEMETRY</a>
+<a class="text-slate-500 hover:text-emerald-200 font-mono uppercase tracking-widest text-sm transition-colors duration-100" href="#">ENCRYPTION</a>
+<a class="text-slate-500 hover:text-emerald-200 font-mono uppercase tracking-widest text-sm transition-colors duration-100" href="#">SYSTEM</a>
+</nav>
+<div class="flex items-center gap-4">
+<button class="text-emerald-400 hover:bg-emerald-950/30 p-2 transition-colors duration-100">
+<span class="material-symbols-outlined" data-icon="schedule">schedule</span>
+</button>
+<button class="text-emerald-400 hover:bg-emerald-950/30 p-2 transition-colors duration-100">
+<span class="material-symbols-outlined" data-icon="sensors_kronecker">sensors_krx</span>
+</button>
+<button class="text-emerald-400 hover:bg-emerald-950/30 p-2 transition-colors duration-100">
+<span class="material-symbols-outlined" data-icon="settings_input_component">settings_input_component</span>
+</button>
+</div>
+</header>
+<!-- Main Command Deck -->
+<main class="pt-16 pb-16 h-screen w-full grid grid-cols-12 gap-0 data-grid-bg relative">
+<!-- LEFT COLUMN: Sensor Status -->
+<aside class="col-span-3 bg-surface-container-lowest border-r border-outline-variant/10 p-4 flex flex-col gap-6 overflow-y-auto">
+<section>
+<div class="flex items-center gap-2 mb-4">
+<div class="w-1 h-4 bg-primary-container"></div>
+<h2 class="text-label-sm font-bold text-primary-container tracking-tighter">SENSOR_STATUS_ARRAY</h2>
+</div>
+<div class="space-y-6">
+<!-- GPS -->
+<div class="group">
+<div class="flex justify-between items-end mb-1">
+<span class="text-[10px] text-on-surface-variant">LOC_COORD_GPS</span>
+<span class="text-xs font-bold text-primary-fixed-dim">98%</span>
+</div>
+<div class="h-1.5 w-full bg-surface-container-highest relative">
+<div class="absolute h-full bg-primary-container shadow-[0_0_8px_#00FF88]" style="width: 98%"></div>
+</div>
+<div class="mt-1 flex justify-between">
+<span class="text-[8px] text-slate-600">LAT: 34.0522 N</span>
+<span class="text-[8px] text-slate-600">LON: 118.2437 W</span>
+</div>
+</div>
+<!-- RADAR -->
+<div class="group">
+<div class="flex justify-between items-end mb-1">
+<span class="text-[10px] text-on-surface-variant">S-BAND_RADAR_01</span>
+<span class="text-xs font-bold text-primary-fixed-dim">82%</span>
+</div>
+<div class="h-1.5 w-full bg-surface-container-highest relative">
+<div class="absolute h-full bg-primary-container shadow-[0_0_8px_#00FF88]" style="width: 82%"></div>
+</div>
+<div class="mt-1 flex justify-between">
+<span class="text-[8px] text-slate-600">SWEEP: 12.4s</span>
+<span class="text-[8px] text-slate-600">GAIN: +14dB</span>
+</div>
+</div>
+<!-- DRONE -->
+<div class="group">
+<div class="flex justify-between items-end mb-1">
+<span class="text-[10px] text-on-surface-variant">UAV_DRN-07_LINK</span>
+<span class="text-xs font-bold text-primary-fixed-dim">64%</span>
+</div>
+<div class="h-1.5 w-full bg-surface-container-highest relative">
+<div class="absolute h-full bg-primary-container shadow-[0_0_8px_#00FF88]" style="width: 64%"></div>
+</div>
+<div class="mt-1 flex justify-between">
+<span class="text-[8px] text-slate-600">BATTERY: 42%</span>
+<span class="text-[8px] text-slate-600">SIG_STRENGTH: -84dBm</span>
+</div>
+</div>
+<!-- NETWORK -->
+<div class="group">
+<div class="flex justify-between items-end mb-1">
+<span class="text-[10px] text-on-surface-variant">MESH_NET_NODE_04</span>
+<span class="text-xs font-bold text-primary-fixed-dim">91%</span>
+</div>
+<div class="h-1.5 w-full bg-surface-container-highest relative">
+<div class="absolute h-full bg-primary-container shadow-[0_0_8px_#00FF88]" style="width: 91%"></div>
+</div>
+<div class="mt-1 flex justify-between">
+<span class="text-[8px] text-slate-600">LATENCY: 4.2ms</span>
+<span class="text-[8px] text-slate-600">UPLINK: 850Mbps</span>
+</div>
+</div>
+</div>
+</section>
+<section class="mt-auto bg-surface-container-low p-3 border border-outline-variant/5">
+<div class="flex items-center justify-between mb-2">
+<span class="text-[10px] font-bold text-secondary">SYSTEM_LOAD</span>
+<span class="text-[10px] text-secondary">24.2%</span>
+</div>
+<div class="grid grid-cols-8 gap-1 h-8 items-end">
+<div class="bg-secondary-container/40 h-1/4"></div>
+<div class="bg-secondary-container/40 h-2/4"></div>
+<div class="bg-secondary-container/40 h-1/4"></div>
+<div class="bg-secondary-container/40 h-3/4"></div>
+<div class="bg-secondary-container/40 h-full"></div>
+<div class="bg-secondary-container/40 h-2/4"></div>
+<div class="bg-secondary-container/40 h-1/4"></div>
+<div class="bg-secondary-container h-3/4"></div>
+</div>
+</section>
+</aside>
+<!-- CENTER COLUMN: Tactical Map -->
+<section class="col-span-6 relative border-r border-outline-variant/10 overflow-hidden">
+<div class="absolute inset-0 bg-slate-900 opacity-20"></div>
+<!-- Map Simulation Background -->
+<div class="absolute inset-0 grayscale contrast-125 opacity-40 mix-blend-screen overflow-hidden">
+<img alt="Tactical Map" class="w-full h-full object-cover scale-150" data-alt="top-down satellite imagery of coastal military installation with thermal overlay and digital grid lines" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBXGqf5VMwavU9g217163f-KZkfodFgqP_EqEFXb7tQbd_5cePhxkm3GsFoCe7K3i6dk25-WOQ0SqclUupCqsRzhUd0hY_jifDQRByD6lvifTs7wp2KgIQhEm0xHnHppIFdJRquTI9d1gZZVxsfhEqaF_PZxggw0Y-jn7zSTSVHR4ldye5WFvy0SmO3BU4Xjbgmws1BmMKpYr6EII5sH24TaNvUx6cDUS3x4ZjmwpfjJUUwurva-Jg7O8bvu-V-gCQeaVafEcbuLF4"/>
+</div>
+<!-- UI Overlay: Scanline -->
+<div class="scanline"></div>
+<!-- UI Overlay: Compass/Scale -->
+<div class="absolute top-4 left-4 p-2 bg-slate-950/80 border border-emerald-500/30 backdrop-blur-md">
+<div class="text-[10px] font-mono text-primary-container mb-1">COORD_SYSTEM: WGS-84</div>
+<div class="text-[10px] font-mono text-primary-container">AZIMUTH: 042° TRUE</div>
+</div>
+<!-- UI Overlay: Confidence Score -->
+<div class="absolute top-4 right-4 flex flex-col items-end">
+<div class="bg-primary-container/10 border border-primary-container/40 p-3 backdrop-blur-md">
+<span class="block text-[10px] text-primary-container font-bold uppercase">Fusion Confidence</span>
+<span class="text-4xl font-black text-primary-container tracking-tighter">91<span class="text-lg">%</span></span>
+</div>
+</div>
+<!-- Tactical Markers -->
+<div class="absolute inset-0">
+<!-- DRN-07 -->
+<div class="absolute top-1/4 left-1/3 group cursor-pointer">
+<div class="relative">
+<div class="absolute -inset-2 bg-primary-container/10 animate-pulse"></div>
+<div class="w-4 h-4 border-2 border-primary-container rotate-45 flex items-center justify-center">
+<div class="w-1 h-1 bg-primary-container"></div>
+</div>
+<div class="absolute left-6 top-0 bg-slate-950/90 p-1 border border-primary-container/30 whitespace-nowrap">
+<span class="text-[9px] font-bold text-primary-container block">DRN-07 [FRIENDLY]</span>
+<span class="text-[8px] text-slate-400">ALT: 450m | VEL: 12kt</span>
+</div>
+</div>
+</div>
+<!-- RDR-03 (Hostile) -->
+<div class="absolute bottom-1/3 right-1/4 group cursor-pointer">
+<div class="relative">
+<div class="absolute -inset-4 border border-error/20 rounded-full"></div>
+<div class="w-6 h-6 border-2 border-error flex items-center justify-center">
+<span class="material-symbols-outlined text-xs text-error" data-icon="close">close</span>
+</div>
+<div class="absolute right-8 top-0 bg-slate-950/90 p-1 border border-error/30 whitespace-nowrap text-right">
+<span class="text-[9px] font-bold text-error block">RDR-03-OMEGA [HOSTILE]</span>
+<span class="text-[8px] text-slate-400">ALT: 12,400ft | SPD: 450kt</span>
+</div>
+<div class="absolute w-[200px] h-[1px] bg-gradient-to-l from-error/40 to-transparent top-3 right-6 rotate-12 origin-left"></div>
+</div>
+</div>
+</div>
+<!-- Bottom Left HUD -->
+<div class="absolute bottom-4 left-4 grid grid-cols-2 gap-2">
+<div class="bg-slate-950/80 p-2 border-l-2 border-primary-container">
+<div class="text-[8px] text-slate-500 uppercase">Map Zoom</div>
+<div class="text-xs font-bold text-on-surface">LEVEL_4_RES</div>
+</div>
+<div class="bg-slate-950/80 p-2 border-l-2 border-secondary">
+<div class="text-[8px] text-slate-500 uppercase">Sector</div>
+<div class="text-xs font-bold text-on-surface">VOID_SEC_09</div>
+</div>
+</div>
+</section>
+<!-- RIGHT COLUMN: Alerts & Details -->
+<aside class="col-span-3 bg-surface-container-lowest p-4 flex flex-col gap-6 overflow-y-auto">
+<!-- Alert Feed -->
+<section>
+<div class="flex items-center gap-2 mb-4">
+<div class="w-1 h-4 bg-error-container"></div>
+<h2 class="text-label-sm font-bold text-error tracking-tighter uppercase">Priority_Alert_Feed</h2>
+</div>
+<div class="space-y-2">
+<!-- Alpha Alert -->
+<div class="bg-error-container/10 p-2 border-l-2 border-error">
+<div class="flex justify-between items-start">
+<span class="text-[10px] font-bold text-error">ALPHA_REDACTED</span>
+<span class="text-[8px] text-slate-500">14:02:44</span>
+</div>
+<p class="text-[10px] text-on-surface mt-1 leading-tight">UNKNOWN AERIAL TRACK DETECTED IN SEC_09_BETA. ENGAGING TRACKING OPTICS.</p>
+</div>
+<!-- Beta Alert -->
+<div class="bg-primary-container/5 p-2 border-l-2 border-primary-container">
+<div class="flex justify-between items-start">
+<span class="text-[10px] font-bold text-primary-container">BETA_SYNC</span>
+<span class="text-[8px] text-slate-500">13:58:12</span>
+</div>
+<p class="text-[10px] text-on-surface mt-1 leading-tight">UAV_DRN-07 HAS REACHED WAYPOINT_ZULU. LOITERING COMMENCED.</p>
+</div>
+<!-- Gamma Alert -->
+<div class="bg-secondary-container/5 p-2 border-l-2 border-secondary">
+<div class="flex justify-between items-start">
+<span class="text-[10px] font-bold text-secondary">GAMMA_NOMINAL</span>
+<span class="text-[8px] text-slate-500">13:45:00</span>
+</div>
+<p class="text-[10px] text-on-surface mt-1 leading-tight">ROUTINE SYSTEM DIAGNOSTIC COMPLETED. 0 ERRORS FOUND.</p>
+</div>
+</div>
+</section>
+<!-- Track Detail Panel -->
+<section class="mt-4 bg-surface-container p-3 border border-outline-variant/10">
+<div class="flex items-center gap-2 mb-3">
+<span class="material-symbols-outlined text-sm text-error" data-icon="target">target</span>
+<h2 class="text-xs font-bold text-on-surface tracking-tighter uppercase">Track Detail: RDR-07-OMEGA</h2>
+</div>
+<div class="space-y-3">
+<div class="grid grid-cols-2 gap-4">
+<div>
+<span class="text-[8px] text-slate-500 block">CLASSIFICATION</span>
+<span class="text-[10px] font-bold text-error">HOSTILE / UNK</span>
+</div>
+<div>
+<span class="text-[8px] text-slate-500 block">PLATFORM</span>
+<span class="text-[10px] font-bold">FIXED WING UAV</span>
+</div>
+</div>
+<div class="h-[1px] bg-outline-variant/20"></div>
+<div class="grid grid-cols-2 gap-4">
+<div>
+<span class="text-[8px] text-slate-500 block">VELOCITY</span>
+<span class="text-[10px] font-mono">450.4 KT</span>
+</div>
+<div>
+<span class="text-[8px] text-slate-500 block">ALTITUDE</span>
+<span class="text-[10px] font-mono">12,400 FT</span>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-4">
+<div>
+<span class="text-[8px] text-slate-500 block">BEARING</span>
+<span class="text-[10px] font-mono">182° S</span>
+</div>
+<div>
+<span class="text-[8px] text-slate-500 block">RANGE</span>
+<span class="text-[10px] font-mono">42.8 KM</span>
+</div>
+</div>
+<div class="mt-4">
+<button class="w-full bg-error-container text-on-error py-2 text-[10px] font-bold tracking-widest uppercase shadow-[0_0_10px_rgba(147,0,10,0.3)] transition-all active:scale-95">
+                            ASSIGN_INTERCEPTOR
+                        </button>
+</div>
+</div>
+</section>
+<!-- Technical Telemetry Box -->
+<div class="mt-auto font-mono text-[8px] text-slate-600 space-y-1">
+<div>HEX_VAL: 0x4F 0x22 0xAA 0x11</div>
+<div>PACKET_DROP: 0.0002%</div>
+<div>LINK_UPTIME: 42:11:05</div>
+</div>
+</aside>
+</main>
+<!-- Bottom Timeline Bar -->
+<footer class="fixed bottom-0 w-full h-16 bg-slate-950 border-t-2 border-slate-800 z-50 flex items-stretch overflow-hidden">
+<!-- System Label -->
+<div class="bg-emerald-500/10 text-emerald-400 flex flex-col items-center justify-center px-4 border-r border-slate-800 min-w-[120px]">
+<span class="text-[10px] font-bold font-mono tracking-tighter">TIMELINE</span>
+<span class="text-[8px] opacity-60">UTC: 14:05:22</span>
+</div>
+<!-- Scrollable Ticks -->
+<div class="flex-grow flex items-center px-4 gap-1 relative">
+<!-- Ticks -->
+<div class="absolute inset-0 flex items-center justify-around px-8 opacity-20">
+<div class="h-4 w-[1px] bg-slate-500"></div>
+<div class="h-2 w-[1px] bg-slate-500"></div>
+<div class="h-4 w-[1px] bg-slate-500"></div>
+<div class="h-2 w-[1px] bg-slate-500"></div>
+<div class="h-6 w-[1px] bg-emerald-500"></div>
+<div class="h-2 w-[1px] bg-slate-500"></div>
+<div class="h-4 w-[1px] bg-slate-500"></div>
+<div class="h-2 w-[1px] bg-slate-500"></div>
+<div class="h-4 w-[1px] bg-slate-500"></div>
+</div>
+<!-- Event Ticks -->
+<div class="flex items-center gap-12 z-10 w-full overflow-hidden">
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 bg-emerald-400 rotate-45"></div>
+<span class="text-[9px] font-bold text-slate-300 whitespace-nowrap">LINK_ESTABLISHED</span>
+</div>
+<div class="flex items-center gap-2 opacity-50">
+<div class="w-2 h-2 bg-slate-400 rotate-45"></div>
+<span class="text-[9px] font-bold text-slate-300 whitespace-nowrap">PERIODIC_SCAN</span>
+</div>
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 bg-error rotate-45"></div>
+<span class="text-[9px] font-bold text-error whitespace-nowrap">TRACK_LOSS_RDR-02</span>
+</div>
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 bg-secondary rotate-45"></div>
+<span class="text-[9px] font-bold text-secondary whitespace-nowrap">HANDOVER_SUCCESS</span>
+</div>
+</div>
+</div>
+<!-- Encryption Status -->
+<div class="flex items-center gap-4 px-6 border-l border-slate-800">
+<div class="flex flex-col items-end">
+<span class="text-[8px] text-slate-500">ENC_LEVEL</span>
+<span class="text-[10px] font-bold text-primary-container">AES-256-GCM</span>
+</div>
+<span class="material-symbols-outlined text-emerald-400" data-icon="lock" style="font-variation-settings: 'FILL' 1;">lock</span>
+</div>
+</footer>
+<!-- Bottom Nav Filter (Mobile Only) -->
+<div class="md:hidden fixed bottom-0 left-0 w-full z-[60] flex justify-around items-center h-16 px-4 bg-slate-950">
+<div class="flex flex-col items-center justify-center text-slate-600 p-2">
+<span class="material-symbols-outlined" data-icon="timeline">timeline</span>
+<span class="font-mono text-[10px] font-bold tracking-tighter">TIMELINE</span>
+</div>
+<div class="flex flex-col items-center justify-center bg-emerald-500/10 text-emerald-400 shadow-[inset_0_0_10px_rgba(0,255,136,0.2)] p-2">
+<span class="material-symbols-outlined" data-icon="analytics" style="font-variation-settings: 'FILL' 1;">analytics</span>
+<span class="font-mono text-[10px] font-bold tracking-tighter">TELEMETRY</span>
+</div>
+<div class="flex flex-col items-center justify-center text-slate-600 p-2">
+<span class="material-symbols-outlined" data-icon="terminal">terminal</span>
+<span class="font-mono text-[10px] font-bold tracking-tighter">LOGS</span>
+</div>
+</div>
+</body></html>
