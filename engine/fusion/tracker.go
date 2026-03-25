@@ -66,8 +66,9 @@ func (t *Tracker) ProcessEvent(event types.SensorEvent) (*types.Track, []*types.
 		}
 	}
 
-	// 2. Spatial proximity fallback (for random/anonymous events).
-	if at == nil {
+	// 2. Spatial proximity fallback — only for anonymous events (no ObjectID).
+	// If an ObjectID is present and not found in the index, it's a new object.
+	if at == nil && event.ObjectID == "" {
 		nearest, dist := t.findNearest(event.Lat, event.Lon)
 		if nearest != nil && dist <= t.threshold {
 			at = nearest
