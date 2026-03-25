@@ -6,3 +6,5 @@
 | 2026-03-25 | Task 2: Shared Go Types | shared/types/sensor.go (SensorEvent, Track, Alert, WSEnvelope) + sensor_test.go; 4/4 tests pass |
 | 2026-03-25 | Task 3: GPS Sensor Generator | simulator/sensors/gps.go + gps_test.go; 7/7 subtests pass; math/rand/v2, LA base coords, random walk |
 | 2026-03-25 | Task 4: Kafka Producer Client | simulator/kafka/producer.go + producer_test.go; 4/4 subtests pass; segmentio/kafka-go, Writer interface for DI |
+| 2026-03-25 | Task 5: Remaining Sensor Generators | radar.go, drone.go, network.go, thermal.go + 4 test files; 44/44 subtests pass; all sensor-specific payload fields validated |
+| 2026-03-25 | Task 6: Simulator Main + Integration | simulator/cmd/main.go; 5 generators on 1s ticker; graceful shutdown via signal.NotifyContext; events verified flowing through Kafka sensor.raw topic |
