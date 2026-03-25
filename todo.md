@@ -4,11 +4,13 @@
 
 - [x] Task 1: Project Scaffold + Git + Docker Compose
   - .gitignore, docker-compose.yml (Kafka + Zookeeper + TimescaleDB), init.sql, go.mod, todo.md, done.md
-- [ ] Task 2: Sensor Event Schema + Go Types
+- [x] Task 2: Sensor Event Schema + Go Types
   - Define common event envelope, GPS/radar/temperature/drone/signal/network structs in Go
-- [ ] Task 3: Kafka Producer (Sensor Simulator)
-  - Go binary that emits synthetic sensor events to Kafka topics at configurable intervals
-- [ ] Task 4: Kafka Consumer + DB Writer
+- [x] Task 3: GPS Sensor Generator
+  - simulator/sensors/gps.go; GenerateGPS() with LA coords, random walk, math/rand/v2; 7/7 tests pass
+- [x] Task 4: Kafka Producer Client
+  - simulator/kafka/producer.go; Producer with Writer interface, segmentio/kafka-go; 4/4 tests pass
+- [ ] Task 5 (next): Kafka Consumer + DB Writer
   - Go service that consumes Kafka events, persists raw events to TimescaleDB sensor_events table
 
 ## Phase 2: Processing Engine
