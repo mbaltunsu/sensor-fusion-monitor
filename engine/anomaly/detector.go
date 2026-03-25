@@ -41,6 +41,16 @@ func (d *Detector) Check(event types.SensorEvent) *types.Alert {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 
+	// Prune stale dedup entries to prevent unbounded memory growth.
+	if len(d.dedup) > 1000 {
+		cutoff := event.Timestamp.Add(-10 * d.dedupWindow)
+		for id, ts := range d.dedup {
+			if ts.Before(cutoff) {
+				delete(d.dedup, id)
+			}
+		}
+	}
+
 	// Duplicate detection — same event ID seen within the dedup window.
 	if last, ok := d.dedup[event.ID]; ok {
 		if event.Timestamp.Sub(last) <= d.dedupWindow {
