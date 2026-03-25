@@ -91,5 +91,14 @@ func (d *Detector) CheckTrack(track types.Track) *types.Alert {
 			Timestamp: track.LastSeen,
 		}
 	}
+	if track.Speed > 300 && track.Speed <= d.maxSpeed {
+		return &types.Alert{
+			ID:        fmt.Sprintf("speed-warn-%s-%d", track.ID, time.Now().UnixMilli()),
+			Severity:  "warning",
+			Message:   fmt.Sprintf("HIGH SPEED OBJECT: %.0f m/s", track.Speed),
+			TrackID:   track.ID,
+			Timestamp: time.Now(),
+		}
+	}
 	return nil
 }
