@@ -176,6 +176,44 @@ func (m *ScenarioManager) escalateUAVSensors(obj *SimObject) {
 	}
 }
 
+// Reset returns all SimObjects to their initial state and resets tick count to
+// zero. After Reset, the next Tick call re-initialises the start time as if the
+// scenario just began.
+func (m *ScenarioManager) Reset() {
+	m.started = false
+	m.tickCount = 0
+	m.startTime = time.Time{}
+	m.lastTick = time.Time{}
+	for _, obj := range m.scenario.Objects {
+		obj.Active = false
+		obj.WaypointIdx = 0
+		obj.CurrentLat = 0
+		obj.CurrentLon = 0
+		obj.CurrentAlt = 0
+		obj.Heading = 0
+		obj.StartTime = time.Time{}
+		// Re-seed initial sensor list from the demo definition by resetting any
+		// escalated sensors. Only keep the canonical first sensor set.
+		obj.Sensors = canonicalSensors(obj)
+	}
+}
+
+// canonicalSensors returns the original sensor list for known object types.
+// This is used by Reset so that escalated sensors (e.g., hostile-uav gaining
+// "radar" at tick 30) are stripped back to their starting set.
+func canonicalSensors(obj *SimObject) []string {
+	switch obj.ID {
+	case "hostile-uav":
+		return []string{"drone"}
+	default:
+		// For all other objects, the sensor list is never mutated, so return a
+		// copy of the current list (which is still the original).
+		result := make([]string, len(obj.Sensors))
+		copy(result, obj.Sensors)
+		return result
+	}
+}
+
 // hasSensor reports whether obj already has the given sensor type in its list.
 func hasSensor(obj *SimObject, sensorType string) bool {
 	for _, s := range obj.Sensors {
