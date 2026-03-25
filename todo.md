@@ -26,16 +26,12 @@
 
 ## Phase 3: API + WebSocket Server
 
-- [ ] Task 9: Go HTTP Server Scaffold
-  - Set up Go HTTP server with routing (net/http or Fiber/Echo); health check endpoint
-- [ ] Task 10: REST Endpoints — Tracks + Events
-  - GET /tracks, GET /tracks/:id/history, GET /events with filtering and pagination
-- [ ] Task 11: REST Endpoints — Alerts
-  - GET /alerts, POST /alerts/:id/acknowledge; severity filtering
-- [ ] Task 12: WebSocket Server
-  - Real-time push of fused_tracks, new alerts, and sensor events to connected clients
-- [ ] Task 13: CORS + Auth Middleware
-  - CORS headers for dashboard origin; optional JWT or API key middleware
+- [x] Task 12: REST API Handlers + DB Query Layer
+  - api/db/queries.go + api/handlers/*; Querier interface; 8/8 tests pass
+- [x] Task 13: WebSocket Hub
+  - api/ws/hub.go; gorilla/websocket; 3/3 tests pass
+- [x] Task 14: API Main + Kafka Subscriber
+  - api/cmd/main.go; full REST + WS server wired to Kafka sensor.fused
 
 ## Phase 4: Frontend Dashboard
 

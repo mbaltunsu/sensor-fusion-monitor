@@ -14,3 +14,6 @@
 | 2026-03-25 | Task 10: TimescaleDB Store | engine/store/store.go; pgxpool.Pool; InsertSensorEvent/InsertTrack/InsertAlert; integration tests 3/3 pass against live DB |
 | 2026-03-25 | Task 10b: Anomaly Detection | engine/anomaly/detector.go; low-confidence + impossible-speed + dedup checks; 6/6 unit tests pass |
 | 2026-03-25 | Task 11: Engine Main Pipeline | engine/cmd/main.go; full pipeline wired: consumer→anomaly→tracker→store→fused producer; 98 sensor_events + 98 fused_tracks + 46 alerts written; sensor.fused topic publishing verified |
+| 2026-03-25 | Task 12: REST API Handlers + DB Query Layer | api/db/queries.go (GetActiveTracks, GetTrackHistory, GetRecentAlerts, GetSensorStatus, GetTimeline); api/handlers/* with Querier interface DI; CORS + JSON on all endpoints; 8/8 handler tests pass |
+| 2026-03-25 | Task 13: WebSocket Hub | api/ws/hub.go; gorilla/websocket Hub with register/unregister/broadcast channels; ping/pong keepalive 30s; 3/3 WS tests pass (broadcast, multi-client, disconnect without panic) |
+| 2026-03-25 | Task 14: API Main + Kafka Subscriber | api/cmd/main.go; Go 1.22+ method+path routing; Kafka consumer on sensor.fused → WS broadcast; graceful shutdown via signal context |
