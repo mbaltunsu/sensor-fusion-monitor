@@ -11,7 +11,7 @@ import (
 
 const (
 	defaultThresholdMeters = 100.0
-	defaultExpiry          = 30 * time.Second
+	defaultExpiry          = 120 * time.Second
 
 	// Altitude thresholds for classification.
 	altitudeDroneMax    = 1000.0 // metres — below this may be a drone
@@ -24,16 +24,17 @@ type ActiveTrack struct {
 	Kalman *KalmanFilter
 }
 
-// Tracker fuses incoming SensorEvents into Tracks using nearest-neighbour
-// data association and Bayesian confidence fusion.
+// Tracker fuses incoming SensorEvents into Tracks using ObjectID-based
+// association with nearest-neighbour spatial fallback and Bayesian confidence fusion.
 type Tracker struct {
-	mu        sync.RWMutex
-	tracks    map[string]*ActiveTrack
-	threshold float64       // merge radius in metres
-	expiry    time.Duration // how long without an update before a track expires
+	mu          sync.RWMutex
+	tracks      map[string]*ActiveTrack
+	objectIndex map[string]string // objectID → trackID
+	threshold   float64           // merge radius in metres
+	expiry      time.Duration     // how long without an update before a track expires
 }
 
-// NewTracker creates a Tracker with default threshold (100 m) and expiry (30 s).
+// NewTracker creates a Tracker with default threshold (100 m) and expiry (120 s).
 func NewTracker() *Tracker {
 	return NewTrackerWithOptions(defaultThresholdMeters, defaultExpiry)
 }
@@ -41,9 +42,10 @@ func NewTracker() *Tracker {
 // NewTrackerWithOptions creates a Tracker with custom threshold and expiry.
 func NewTrackerWithOptions(thresholdMeters float64, expiry time.Duration) *Tracker {
 	return &Tracker{
-		tracks:    make(map[string]*ActiveTrack),
-		threshold: thresholdMeters,
-		expiry:    expiry,
+		tracks:      make(map[string]*ActiveTrack),
+		objectIndex: make(map[string]string),
+		threshold:   thresholdMeters,
+		expiry:      expiry,
 	}
 }
 
@@ -55,43 +57,124 @@ func (t *Tracker) ProcessEvent(event types.SensorEvent) (*types.Track, []*types.
 
 	alerts := t.expireStale(event.Timestamp)
 
-	nearest, dist := t.findNearest(event.Lat, event.Lon)
-
 	var at *ActiveTrack
-	if nearest != nil && dist <= t.threshold {
-		// Fuse into existing track.
-		at = nearest
-		at.Kalman.Update(event.Lat, event.Lon, event.Timestamp)
-		at.Track = t.fuseTrack(at, event)
-	} else {
-		// Create new track.
-		id := fmt.Sprintf("track-%s", event.ID)
-		kf := NewKalmanFilter(event.Lat, event.Lon, event.Timestamp)
-		newTrack := types.Track{
-			ID:             id,
-			Sources:        []string{string(event.Type)},
-			FusedLat:       event.Lat,
-			FusedLon:       event.Lon,
-			FusedAltitude:  event.Altitude,
-			Confidence:     event.Confidence,
-			Classification: classify(event),
-			LastSeen:       event.Timestamp,
-			KalmanState:    kf.GetState(),
-		}
-		at = &ActiveTrack{Track: newTrack, Kalman: kf}
-		t.tracks[id] = at
 
-		alerts = append(alerts, &types.Alert{
-			ID:        fmt.Sprintf("alert-new-%s", id),
-			Severity:  "info",
-			Message:   "new_track",
-			TrackID:   id,
-			Timestamp: event.Timestamp,
-		})
+	// 1. ObjectID-based lookup (primary).
+	if event.ObjectID != "" {
+		if trackID, ok := t.objectIndex[event.ObjectID]; ok {
+			at = t.tracks[trackID]
+		}
 	}
 
-	result := at.Track
-	return &result, alerts
+	// 2. Spatial proximity fallback (for random/anonymous events).
+	if at == nil {
+		nearest, dist := t.findNearest(event.Lat, event.Lon)
+		if nearest != nil && dist <= t.threshold {
+			at = nearest
+		}
+	}
+
+	if at != nil {
+		// Fuse into existing track.
+		at.Kalman.Update(event.Lat, event.Lon, event.Timestamp)
+
+		predLat, predLon := at.Kalman.Predict(event.Timestamp)
+		at.Track.FusedLat = predLat
+		at.Track.FusedLon = predLon
+		if event.Altitude > 0 {
+			at.Track.FusedAltitude = event.Altitude
+		}
+		at.Track.Confidence = 1 - (1-at.Track.Confidence)*(1-event.Confidence)
+		at.Track.LastSeen = event.Timestamp
+		at.Track.KalmanState = at.Kalman.GetState()
+
+		if !containsSource(at.Track.Sources, string(event.Type)) {
+			at.Track.Sources = append(at.Track.Sources, string(event.Type))
+		}
+
+		at.Track.Classification = t.classifyTrack(at.Track, event)
+
+		// Compute speed and heading from Kalman velocity state.
+		state := at.Kalman.GetState()
+		if len(state) >= 4 {
+			vlat := state[2]
+			vlon := state[3]
+			speedLat := vlat * 111320
+			speedLon := vlon * 111320 * math.Cos(state[0]*math.Pi/180)
+			at.Track.Speed = math.Sqrt(speedLat*speedLat + speedLon*speedLon)
+			at.Track.Heading = math.Atan2(speedLon, speedLat) * 180 / math.Pi
+			if at.Track.Heading < 0 {
+				at.Track.Heading += 360
+			}
+		}
+
+		// Alert: multi-sensor confirmation.
+		if len(at.Track.Sources) >= 3 {
+			alerts = append(alerts, &types.Alert{
+				ID:        fmt.Sprintf("multi-%s-%d", at.Track.ID, event.Timestamp.UnixMilli()),
+				Severity:  "info",
+				Message:   "MULTI-SENSOR CONFIRMATION",
+				TrackID:   at.Track.ID,
+				Timestamp: event.Timestamp,
+			})
+		}
+		// Alert: high confidence lock.
+		if at.Track.Confidence > 0.95 {
+			alerts = append(alerts, &types.Alert{
+				ID:        fmt.Sprintf("lock-%s-%d", at.Track.ID, event.Timestamp.UnixMilli()),
+				Severity:  "info",
+				Message:   "HIGH CONFIDENCE LOCK",
+				TrackID:   at.Track.ID,
+				Timestamp: event.Timestamp,
+			})
+		}
+
+		result := at.Track
+		return &result, alerts
+	}
+
+	// Create new track.
+	var id string
+	if event.ObjectID != "" {
+		id = "track-" + event.ObjectID
+	} else {
+		id = fmt.Sprintf("track-%s", event.ID)
+	}
+
+	kf := NewKalmanFilter(event.Lat, event.Lon, event.Timestamp)
+	newTrack := types.Track{
+		ID:             id,
+		Label:          event.ObjectID,
+		Sources:        []string{string(event.Type)},
+		FusedLat:       event.Lat,
+		FusedLon:       event.Lon,
+		FusedAltitude:  event.Altitude,
+		Confidence:     event.Confidence,
+		Classification: t.classify(event),
+		LastSeen:       event.Timestamp,
+		KalmanState:    kf.GetState(),
+	}
+
+	t.tracks[id] = &ActiveTrack{Track: newTrack, Kalman: kf}
+	if event.ObjectID != "" {
+		t.objectIndex[event.ObjectID] = id
+	}
+
+	severity := "info"
+	message := "new_track"
+	if newTrack.Classification == "drone" {
+		severity = "warning"
+		message = "UNIDENTIFIED DRONE DETECTED"
+	}
+	alerts = append(alerts, &types.Alert{
+		ID:        fmt.Sprintf("alert-new-%s", id),
+		Severity:  severity,
+		Message:   message,
+		TrackID:   id,
+		Timestamp: event.Timestamp,
+	})
+
+	return &newTrack, alerts
 }
 
 // GetActiveTracks returns a snapshot of all currently active tracks.
@@ -106,42 +189,6 @@ func (t *Tracker) GetActiveTracks() []types.Track {
 	return out
 }
 
-// fuseTrack merges a new SensorEvent into an existing ActiveTrack and returns
-// the updated Track.
-func (t *Tracker) fuseTrack(at *ActiveTrack, event types.SensorEvent) types.Track {
-	tr := at.Track
-
-	// Merge source list (deduplicate).
-	src := string(event.Type)
-	found := false
-	for _, s := range tr.Sources {
-		if s == src {
-			found = true
-			break
-		}
-	}
-	if !found {
-		tr.Sources = append(tr.Sources, src)
-	}
-
-	// Bayesian confidence fusion: c_fused = 1 - product(1 - ci)
-	tr.Confidence = 1 - (1-tr.Confidence)*(1-event.Confidence)
-
-	// Update position from Kalman state.
-	state := at.Kalman.GetState()
-	tr.FusedLat = state[0]
-	tr.FusedLon = state[1]
-	if event.Altitude > 0 {
-		tr.FusedAltitude = event.Altitude
-	}
-
-	tr.Classification = classifyTrack(tr, event)
-	tr.LastSeen = event.Timestamp
-	tr.KalmanState = state
-
-	return tr
-}
-
 // expireStale removes tracks not updated within the expiry window and returns
 // track_expired alerts for each removed track.
 func (t *Tracker) expireStale(now time.Time) []*types.Alert {
@@ -150,11 +197,17 @@ func (t *Tracker) expireStale(now time.Time) []*types.Alert {
 		if now.Sub(at.Track.LastSeen) > t.expiry {
 			alerts = append(alerts, &types.Alert{
 				ID:        fmt.Sprintf("alert-expired-%s", id),
-				Severity:  "info",
+				Severity:  "warning",
 				Message:   "track_expired",
 				TrackID:   id,
 				Timestamp: now,
 			})
+			// Clean up objectIndex entry for this track.
+			for objID, trackID := range t.objectIndex {
+				if trackID == id {
+					delete(t.objectIndex, objID)
+				}
+			}
 			delete(t.tracks, id)
 		}
 	}
@@ -177,7 +230,7 @@ func (t *Tracker) findNearest(lat, lon float64) (*ActiveTrack, float64) {
 }
 
 // classify determines the classification for a brand-new track from a single event.
-func classify(event types.SensorEvent) string {
+func (t *Tracker) classify(event types.SensorEvent) string {
 	if event.Type == types.Drone {
 		return "drone"
 	}
@@ -197,7 +250,7 @@ func classify(event types.SensorEvent) string {
 }
 
 // classifyTrack re-classifies after fusion, considering all sources.
-func classifyTrack(tr types.Track, latest types.SensorEvent) string {
+func (t *Tracker) classifyTrack(tr types.Track, latest types.SensorEvent) string {
 	for _, s := range tr.Sources {
 		if s == string(types.Drone) {
 			return "drone"
@@ -209,7 +262,17 @@ func classifyTrack(tr types.Track, latest types.SensorEvent) string {
 	if tr.FusedAltitude >= altitudeAircraftMin {
 		return "aircraft"
 	}
-	return classify(latest)
+	return t.classify(latest)
+}
+
+// containsSource returns true if s is already in sources.
+func containsSource(sources []string, s string) bool {
+	for _, src := range sources {
+		if src == s {
+			return true
+		}
+	}
+	return false
 }
 
 // haversineDistance returns the great-circle distance in metres between two

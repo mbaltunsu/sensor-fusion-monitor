@@ -203,6 +203,141 @@ func TestTrackerClassificationAircraft(t *testing.T) {
 	}
 }
 
+func TestTrackerObjectIDAssociation(t *testing.T) {
+	tr := fusion.NewTracker()
+
+	base := time.Now()
+	ev1 := types.SensorEvent{
+		ID:         "gps-001",
+		ObjectID:   "alpha-1",
+		Type:       types.GPS,
+		Timestamp:  base,
+		Lat:        34.0522,
+		Lon:        -118.2437,
+		Confidence: 0.8,
+	}
+	track1, _ := tr.ProcessEvent(ev1)
+
+	// Second event with same ObjectID but far away — must fuse into same track.
+	ev2 := types.SensorEvent{
+		ID:         "radar-001",
+		ObjectID:   "alpha-1",
+		Type:       types.Radar,
+		Timestamp:  base.Add(time.Second),
+		Lat:        35.0522, // ~111 km away
+		Lon:        -118.2437,
+		Confidence: 0.9,
+	}
+	track2, _ := tr.ProcessEvent(ev2)
+
+	t.Run("same ObjectID fuses into same track", func(t *testing.T) {
+		if track1.ID != track2.ID {
+			t.Errorf("expected same track ID, got %q and %q", track1.ID, track2.ID)
+		}
+	})
+	t.Run("track ID reflects ObjectID", func(t *testing.T) {
+		if track1.ID != "track-alpha-1" {
+			t.Errorf("expected track ID=track-alpha-1, got %q", track1.ID)
+		}
+	})
+	t.Run("track label set to ObjectID", func(t *testing.T) {
+		if track1.Label != "alpha-1" {
+			t.Errorf("expected label=alpha-1, got %q", track1.Label)
+		}
+	})
+	t.Run("only one active track", func(t *testing.T) {
+		active := tr.GetActiveTracks()
+		if len(active) != 1 {
+			t.Errorf("expected 1 active track, got %d", len(active))
+		}
+	})
+}
+
+func TestTrackerObjectIDDifferent(t *testing.T) {
+	tr := fusion.NewTracker()
+
+	base := time.Now()
+	ev1 := types.SensorEvent{
+		ID:         "gps-001",
+		ObjectID:   "alpha-1",
+		Type:       types.GPS,
+		Timestamp:  base,
+		Lat:        34.0522,
+		Lon:        -118.2437,
+		Confidence: 0.8,
+	}
+	ev2 := types.SensorEvent{
+		ID:         "gps-002",
+		ObjectID:   "bravo-2",
+		Type:       types.GPS,
+		Timestamp:  base.Add(time.Second),
+		Lat:        34.0523, // within 100 m — would fuse by proximity without ObjectID
+		Lon:        -118.2437,
+		Confidence: 0.8,
+	}
+
+	track1, _ := tr.ProcessEvent(ev1)
+	track2, _ := tr.ProcessEvent(ev2)
+
+	t.Run("different ObjectIDs create separate tracks", func(t *testing.T) {
+		if track1.ID == track2.ID {
+			t.Errorf("expected separate tracks for different ObjectIDs, got same ID %q", track1.ID)
+		}
+	})
+	t.Run("two active tracks exist", func(t *testing.T) {
+		active := tr.GetActiveTracks()
+		if len(active) != 2 {
+			t.Errorf("expected 2 active tracks, got %d", len(active))
+		}
+	})
+}
+
+func TestTrackerSpeedHeading(t *testing.T) {
+	tr := fusion.NewTracker()
+
+	base := time.Now()
+	// First event at origin.
+	ev1 := types.SensorEvent{
+		ID:         "gps-001",
+		ObjectID:   "mover-1",
+		Type:       types.GPS,
+		Timestamp:  base,
+		Lat:        34.0000,
+		Lon:        -118.0000,
+		Confidence: 0.9,
+	}
+	tr.ProcessEvent(ev1)
+
+	// Second event 1 degree north after 10 seconds — generates velocity.
+	ev2 := types.SensorEvent{
+		ID:         "gps-002",
+		ObjectID:   "mover-1",
+		Type:       types.GPS,
+		Timestamp:  base.Add(10 * time.Second),
+		Lat:        34.0100, // ~1113 m north
+		Lon:        -118.0000,
+		Confidence: 0.9,
+	}
+	track, _ := tr.ProcessEvent(ev2)
+
+	t.Run("speed is positive after movement", func(t *testing.T) {
+		if track.Speed <= 0 {
+			t.Errorf("expected speed > 0 after movement, got %f", track.Speed)
+		}
+	})
+	t.Run("heading is in 0-360 range", func(t *testing.T) {
+		if track.Heading < 0 || track.Heading > 360 {
+			t.Errorf("heading %f out of [0,360] range", track.Heading)
+		}
+	})
+	t.Run("northward heading is near 0 degrees", func(t *testing.T) {
+		// Moving north: heading should be near 0 (or 360).
+		if track.Heading > 45 && track.Heading < 315 {
+			t.Errorf("expected northward heading near 0, got %f", track.Heading)
+		}
+	})
+}
+
 func TestTrackerFarApartCreatesNewTrack(t *testing.T) {
 	tr := fusion.NewTracker()
 
