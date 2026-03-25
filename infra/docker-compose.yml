@@ -32,6 +32,18 @@ services:
       retries: 6
       start_period: 30s
 
+  kafka-init:
+    image: confluentinc/cp-kafka:7.9.0
+    depends_on:
+      kafka:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "-c"]
+    command: |
+      "kafka-topics --bootstrap-server kafka:29092 --create --if-not-exists --topic sensor.raw --partitions 1 --replication-factor 1 &&
+       kafka-topics --bootstrap-server kafka:29092 --create --if-not-exists --topic sensor.fused --partitions 1 --replication-factor 1 &&
+       echo 'topics ready'"
+    restart: "no"
+
   timescaledb:
     image: timescale/timescaledb:latest-pg16
     ports:

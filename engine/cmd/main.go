@@ -40,11 +40,12 @@ func main() {
 	defer st.Close()
 
 	// --- Kafka producer for sensor.fused ---
-	writer := kafka.NewWriter(kafka.WriterConfig{
-		Brokers:  brokers,
-		Topic:    "sensor.fused",
-		Balancer: &kafka.LeastBytes{},
-	})
+	writer := &kafka.Writer{
+		Addr:                   kafka.TCP(brokers...),
+		Topic:                  "sensor.fused",
+		Balancer:               &kafka.LeastBytes{},
+		AllowAutoTopicCreation: true,
+	}
 	defer func() {
 		if err := writer.Close(); err != nil {
 			log.Printf("engine: close kafka writer: %v", err)
