@@ -11,3 +11,6 @@
 | 2026-03-25 | Task 7: Engine Kafka Consumer | engine/consumer/consumer.go + consumer_test.go; Reader interface for DI; Run loop with handler error resilience; 4/4 tests pass |
 | 2026-03-25 | Task 8: 2D Kalman Filter | engine/fusion/kalman.go + kalman_test.go; constant velocity model [lat,lon,vlat,vlon]; Predict/Update/GetState; 4/4 tests pass |
 | 2026-03-25 | Task 9: Track Fusion Manager | engine/fusion/tracker.go + tracker_test.go; nearest-neighbour association (haversine 100m threshold); Bayesian confidence fusion; track expiry; classification; 9/9 tests pass |
+| 2026-03-25 | Task 10: TimescaleDB Store | engine/store/store.go; pgxpool.Pool; InsertSensorEvent/InsertTrack/InsertAlert; integration tests 3/3 pass against live DB |
+| 2026-03-25 | Task 10b: Anomaly Detection | engine/anomaly/detector.go; low-confidence + impossible-speed + dedup checks; 6/6 unit tests pass |
+| 2026-03-25 | Task 11: Engine Main Pipeline | engine/cmd/main.go; full pipeline wired: consumer→anomaly→tracker→store→fused producer; 98 sensor_events + 98 fused_tracks + 46 alerts written; sensor.fused topic publishing verified |
