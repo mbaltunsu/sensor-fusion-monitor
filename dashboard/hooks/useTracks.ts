@@ -5,6 +5,8 @@ import { useWebSocket } from './useWebSocket';
 
 export type Track = {
   id: string;
+  object_id?: string;
+  label?: string;
   sources: string[];
   fused_lat: number;
   fused_lon: number;

@@ -17,14 +17,18 @@ function severityColor(severity: Alert['severity']): { border: string; bg: strin
   }
 }
 
+function formatTrackRef(trackId?: string): string {
+  if (!trackId) return '';
+  return trackId.replace('track-', '').toUpperCase();
+}
+
 function formatTime(iso: string) {
   try {
-    return new Date(iso).toLocaleTimeString('en-US', {
-      hour12: false,
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-    });
+    const d = new Date(iso);
+    const h = String(d.getUTCHours()).padStart(2, '0');
+    const m = String(d.getUTCMinutes()).padStart(2, '0');
+    const s = String(d.getUTCSeconds()).padStart(2, '0');
+    return `${h}:${m}:${s}`;
   } catch {
     return iso;
   }
@@ -35,25 +39,25 @@ const FALLBACK_ALERTS: Alert[] = [
     id: '1',
     severity: 'critical',
     message: 'DRONE SIGNAL LOST — UNIT 4',
-    timestamp: new Date(Date.now() - 60000).toISOString(),
+    timestamp: '2026-03-25T00:59:00.000Z',
   },
   {
     id: '2',
     severity: 'warning',
     message: 'RADAR ANOMALY DETECTED',
-    timestamp: new Date(Date.now() - 120000).toISOString(),
+    timestamp: '2026-03-25T00:58:00.000Z',
   },
   {
     id: '3',
     severity: 'info',
     message: 'NEW TRACK ACQUIRED: TRK-091',
-    timestamp: new Date(Date.now() - 180000).toISOString(),
+    timestamp: '2026-03-25T00:57:00.000Z',
   },
   {
     id: '4',
     severity: 'info',
     message: 'THERMAL SIGNATURE RESOLVED',
-    timestamp: new Date(Date.now() - 240000).toISOString(),
+    timestamp: '2026-03-25T00:56:00.000Z',
   },
 ];
 
@@ -129,7 +133,7 @@ export function IncidentLog({ alerts }: Props) {
                   }}
                 >
                   {formatTime(inc.timestamp)}
-                  {inc.track_id ? ` · ${inc.track_id}` : ''}
+                  {inc.track_id ? ` · ${formatTrackRef(inc.track_id)}` : ''}
                   {` · ${inc.severity.toUpperCase()}`}
                 </div>
               </div>

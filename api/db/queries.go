@@ -159,7 +159,7 @@ func (q *Queries) GetSensorStatus(ctx context.Context) ([]SensorStatus, error) {
 	const query = `
 		SELECT type, AVG(confidence), MAX(time)
 		FROM sensor_events
-		WHERE time > now() - INTERVAL '1 minute'
+		WHERE time > now() - INTERVAL '5 minutes'
 		GROUP BY type`
 
 	rows, err := q.pool.Query(ctx, query)

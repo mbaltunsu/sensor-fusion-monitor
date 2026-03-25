@@ -12,36 +12,41 @@ function signalDot(avgConfidence: number): string {
   return '#FF3366';
 }
 
-function signalLabel(avgConfidence: number, lastSeen: string): string {
-  if (!lastSeen) return 'OFF';
+function signalLabel(avgConfidence: number): string {
+  if (avgConfidence <= 0) return 'STANDBY';
   return `${Math.round(avgConfidence * 100)}%`;
 }
 
+const SENSOR_DISPLAY: Record<string, string> = {
+  gps: 'GPS',
+  radar: 'Radar',
+  drone: 'Drone',
+  network: 'Network',
+  thermal: 'Thermal',
+};
+
 const FALLBACK_SENSORS = [
-  { type: 'GPS', avg_confidence: 0.98, last_seen: '' },
-  { type: 'Radar', avg_confidence: 0.82, last_seen: '' },
-  { type: 'Drone', avg_confidence: 0.64, last_seen: '' },
-  { type: 'Network', avg_confidence: 0.91, last_seen: '' },
+  { type: 'GPS', avg_confidence: 0.98, last_seen: '2026-03-25T00:59:00Z' },
+  { type: 'Radar', avg_confidence: 0.82, last_seen: '2026-03-25T00:59:00Z' },
+  { type: 'Drone', avg_confidence: 0.64, last_seen: '2026-03-25T00:59:00Z' },
+  { type: 'Network', avg_confidence: 0.91, last_seen: '2026-03-25T00:59:00Z' },
   { type: 'Thermal', avg_confidence: 0, last_seen: '' },
 ];
 
-const SIGNAL_BARS = [
-  { label: 'GPS', pct: 98, color: '#00FF88' },
-  { label: 'RADAR', pct: 82, color: '#00FF88' },
-  { label: 'DRONE', pct: 64, color: '#FFAA00' },
-  { label: 'NET', pct: 91, color: '#00FF88' },
-];
 
 export function Sidebar({ sensors }: Props) {
-  const displaySensors = sensors.length > 0 ? sensors : FALLBACK_SENSORS;
+  const rawSensors = sensors.length > 0 ? sensors : FALLBACK_SENSORS;
 
-  const signalBars = sensors.length > 0
-    ? sensors.slice(0, 4).map((s) => ({
-        label: s.type.slice(0, 5).toUpperCase(),
-        pct: Math.round(s.avg_confidence * 100),
-        color: signalDot(s.avg_confidence),
-      }))
-    : SIGNAL_BARS;
+  const displaySensors = rawSensors.map((s) => ({
+    ...s,
+    displayName: SENSOR_DISPLAY[s.type.toLowerCase()] ?? s.type,
+  }));
+
+  const signalBars = displaySensors.slice(0, 4).map((s) => ({
+    label: s.displayName.slice(0, 5).toUpperCase(),
+    pct: Math.round(s.avg_confidence * 100),
+    color: signalDot(s.avg_confidence),
+  }));
 
   return (
     <>
@@ -66,10 +71,10 @@ export function Sidebar({ sensors }: Props) {
       </div>
 
       <div className="flex-1 overflow-y-auto" style={{ padding: '12px 0' }}>
-        {displaySensors.map((sensor, i) => {
+        {displaySensors.map((sensor) => {
           const dot = signalDot(sensor.avg_confidence);
-          const label = signalLabel(sensor.avg_confidence, sensor.last_seen);
-          const isActive = i === 0;
+          const label = signalLabel(sensor.avg_confidence);
+          const isActive = sensor.avg_confidence > 0;
           return (
             <div
               key={sensor.type}
@@ -110,7 +115,7 @@ export function Sidebar({ sensors }: Props) {
                 className="flex-1 truncate"
                 style={{ fontSize: '11px', color: '#E0E0E0', letterSpacing: '0.3px' }}
               >
-                {sensor.type}
+                {sensor.displayName}
               </span>
               <span
                 style={{
